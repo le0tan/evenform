@@ -181,31 +181,11 @@
   .evenform-data-table-state [role="alert"] {
     color: var(--destructive);
   }
-  .evenform-data-table-pagination {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ds-control-gap);
-    font-size: var(--ds-text-label);
-  }
-  .evenform-data-table-page-size {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ds-control-gap);
-    color: var(--muted-foreground);
-  }
-  .evenform-data-table-page-size > label { color: var(--muted-foreground); font-size: var(--ds-text-label); font-weight: var(--ds-weight-normal); }
-  .evenform-data-table-page-size [data-slot="select-trigger"] { min-width: var(--ds-space-16); color: var(--foreground); }
   .evenform-data-forms-select { display: grid; gap: var(--ds-form-field-gap); min-width: 0; }
   .evenform-data-forms-select > label { font-size: var(--ds-text-caption); color: var(--muted-foreground); }
   .evenform-data-forms-select [data-slot="select-trigger"] { min-width: 10rem; width: 100%; }
   .evenform-data-forms-summary { justify-content: space-between; }
   .evenform-data-forms-summary > .evenform-data-forms-select { margin-inline-start: auto; }
-  .evenform-data-table-page-status {
-    margin-inline-start: auto;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted-foreground);
-  }
   .evenform-data-forms-gallery,
   .evenform-data-table-example {
     display: grid;

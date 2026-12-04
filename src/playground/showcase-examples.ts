@@ -100,6 +100,17 @@ export const showcaseExamples: Record<string, readonly ShowcaseExample[]> = {
     example("code-block", "Code block"),
     example("video", "Video"),
   ],
+  "components/review": [
+    example("pagination-bar", "Pagination bar"),
+    example("identifier", "Identifier"),
+    example("icon-button", "Icon button"),
+    example("status-dot", "Status dot"),
+    example("list-row", "List row"),
+    example("proportion-bar", "Proportion bar"),
+    example("facet-list", "Facet list"),
+    example("json-tree", "JSON tree"),
+    example("markdown-prose", "Markdown in Prose"),
+  ],
   "components/utilities": [
     example("spinner", "Spinner & loading states"),
     example("typography", "Typography"),

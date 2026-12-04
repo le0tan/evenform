@@ -1,0 +1,109 @@
+/* Review and inspection aids: pagination bar, identifiers, JSON tree, status dots,
+   list rows, facet lists and proportion bars. */
+@layer components {
+  /* PaginationBar */
+  .evenform-pagination-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-control-gap) var(--ds-toolbar-gap); min-width: 0; font-size: var(--ds-text-label); font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+  .evenform-pagination-bar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-control-gap); margin-inline-start: auto; }
+  .evenform-pagination-bar-controls > * { flex-shrink: 0; }
+  .evenform-pagination-bar-size { display: inline-flex; align-items: center; gap: var(--ds-control-gap); margin-inline-end: var(--ds-control-gap); }
+  .evenform-pagination-bar-nav { display: inline-flex; align-items: center; gap: var(--ds-control-gap); }
+  .evenform-pagination-bar-size > label { color: inherit; font-size: var(--ds-text-label); font-weight: var(--ds-weight-normal); }
+  .evenform-pagination-bar-size [data-slot="select-trigger"] { min-width: var(--ds-space-16); color: var(--foreground); }
+  .evenform-pagination-bar-status { min-width: 6ch; text-align: center; color: var(--foreground); }
+
+  /* Identifier */
+  .evenform-identifier { display: inline-flex; align-items: center; gap: var(--ds-space-1); min-width: 0; max-width: 100%; vertical-align: middle; }
+  .evenform-identifier[data-mono] .evenform-identifier-value { font-family: var(--font-mono, monospace); font-size: 0.92em; }
+  .evenform-identifier-value { min-width: 0; }
+  .evenform-identifier[data-truncate="end"] .evenform-identifier-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .evenform-identifier[data-truncate="middle"] .evenform-identifier-value,
+  .evenform-identifier[data-truncate="start"] .evenform-identifier-value { white-space: nowrap; }
+  .evenform-identifier[data-truncate="none"] .evenform-identifier-value { overflow-wrap: anywhere; }
+  .evenform-identifier-actions { display: inline-flex; flex-shrink: 0; align-items: center; color: var(--muted-foreground); }
+
+  /* JsonTree */
+  .evenform-json-tree { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--ds-json-tree-background, var(--muted)); border-radius: var(--ds-json-tree-radius, var(--ds-radius-base)); }
+  .evenform-json-tree-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-1); padding: var(--ds-space-1) var(--ds-space-2); border-block-end: var(--ds-border-width) solid var(--border); }
+  .evenform-json-tree-copy { margin-inline-start: auto; }
+  .evenform-json-tree-body { min-height: 0; max-height: var(--ds-json-tree-max-height, 24rem); overflow: auto; padding: var(--ds-space-2) var(--ds-space-3); font-family: var(--font-mono, monospace); font-size: var(--ds-text-label); line-height: var(--ds-line-height-body); }
+  .evenform-json-tree-body:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+  .evenform-json-tree-list { margin: 0; padding: 0; list-style: none; }
+  .evenform-json-tree-list .evenform-json-tree-list { margin-inline-start: 0.4375rem; padding-inline-start: var(--ds-space-3); border-inline-start: var(--ds-border-width) solid var(--border); }
+  .evenform-json-tree-leaf { padding-inline-start: 1.125rem; overflow-wrap: anywhere; }
+  .evenform-json-tree-toggle { display: inline-flex; align-items: center; gap: var(--ds-space-1); max-width: 100%; padding: 0 var(--ds-space-1) 0 0; border-radius: calc(var(--radius) * .5); font: inherit; color: inherit; text-align: start; cursor: pointer; }
+  .evenform-json-tree-toggle:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+  .evenform-json-tree-toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .evenform-json-tree-toggle > svg { width: 0.875rem; height: 0.875rem; flex-shrink: 0; color: var(--muted-foreground); transition: transform var(--ds-duration-fast) var(--ds-ease-out); }
+  .evenform-json-tree-toggle[aria-expanded="true"] > svg { transform: rotate(90deg); }
+  .evenform-json-tree-toggle[aria-expanded="true"] .evenform-json-tree-size { display: none; }
+  .evenform-json-tree-size, .evenform-json-tree-index { color: var(--muted-foreground); }
+  .evenform-json-tree-size { font-family: var(--ds-font-body); font-size: var(--ds-text-caption); }
+
+  /* StatusDot */
+  .evenform-status-dot { --_dot-color: var(--ds-neutral-mark); display: inline-flex; align-items: center; gap: var(--ds-space-1); min-width: 0; }
+  .evenform-status-dot-mark { width: var(--ds-status-dot-size, 0.5rem); height: var(--ds-status-dot-size, 0.5rem); flex-shrink: 0; border-radius: 999px; background: var(--_dot-color); }
+  .evenform-status-dot[data-tone="success"] { --_dot-color: var(--ds-success); }
+  .evenform-status-dot[data-tone="info"] { --_dot-color: var(--ds-info); }
+  .evenform-status-dot[data-tone="warning"] { --_dot-color: var(--ds-warning); }
+  .evenform-status-dot[data-tone="destructive"] { --_dot-color: var(--destructive); }
+  .evenform-status-dot[data-tone="neutral-subtle"] { --_dot-color: var(--ds-neutral-mark-subtle); }
+  .evenform-status-dot[data-pulse] .evenform-status-dot-mark { animation: evenform-status-pulse 1.6s var(--ds-ease-out) infinite; }
+  @keyframes evenform-status-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--_dot-color) 55%, transparent); } 70% { box-shadow: 0 0 0 0.3125rem transparent; } }
+
+  /* ListRow */
+  .evenform-list-row { --_rail: transparent; position: relative; display: flex; align-items: center; gap: var(--ds-control-gap); width: 100%; min-width: 0; padding: var(--ds-list-row-padding-y, var(--ds-space-2)) var(--ds-list-row-padding-x, var(--ds-control-padding-x)); border-radius: var(--ds-radius-control); background: transparent; color: var(--foreground); font-size: var(--ds-text-body); text-align: start; text-decoration: none; cursor: pointer; transition: background-color var(--ds-duration-fast) var(--ds-ease-out), color var(--ds-duration-fast) var(--ds-ease-out); }
+  .evenform-list-row:hover { background: var(--muted); }
+  .evenform-list-row:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+  .evenform-list-row[data-selected] { background: var(--accent); color: var(--accent-foreground); }
+  .evenform-list-row:disabled, .evenform-list-row[aria-disabled="true"] { opacity: .5; cursor: default; background: transparent; }
+  .evenform-list-row[data-tone]::before { content: ""; position: absolute; inset-block: var(--ds-space-2); inset-inline-start: var(--ds-space-1); width: 3px; border-radius: 999px; background: var(--_rail); }
+  .evenform-list-row[data-tone] { padding-inline-start: calc(var(--ds-list-row-padding-x, var(--ds-control-padding-x)) + var(--ds-space-1)); }
+  .evenform-list-row[data-tone="success"] { --_rail: var(--ds-success); }
+  .evenform-list-row[data-tone="info"] { --_rail: var(--ds-info); }
+  .evenform-list-row[data-tone="warning"] { --_rail: var(--ds-warning); }
+  .evenform-list-row[data-tone="destructive"] { --_rail: var(--destructive); }
+  .evenform-list-row[data-tone="neutral"] { --_rail: var(--ds-neutral-mark); }
+  .evenform-list-row[data-tone="neutral-subtle"] { --_rail: var(--ds-neutral-mark-subtle); }
+  .evenform-list-row-leading { display: inline-flex; flex-shrink: 0; align-items: center; color: var(--muted-foreground); }
+  .evenform-list-row-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+  .evenform-list-row-title { font-weight: var(--ds-weight-medium); overflow-wrap: anywhere; }
+  .evenform-list-row-description { font-size: var(--ds-text-label); color: var(--muted-foreground); overflow-wrap: anywhere; }
+  .evenform-list-row-trailing { display: inline-flex; flex-shrink: 0; align-items: center; gap: var(--ds-control-gap); font-size: var(--ds-text-label); color: var(--muted-foreground); }
+  .evenform-list-row-chevron { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--muted-foreground); }
+  .evenform-list-row[data-selected] :is(.evenform-list-row-description, .evenform-list-row-trailing, .evenform-list-row-leading, .evenform-list-row-chevron) { color: var(--ds-accent-muted-foreground); }
+  @media (pointer: coarse) { .evenform-list-row { min-height: var(--ds-touch-target-min); } }
+
+  /* FacetList */
+  .evenform-facet-list { display: flex; flex-direction: column; gap: var(--ds-space-2); min-width: 0; }
+  .evenform-facet-list-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ds-control-gap); }
+  .evenform-facet-list-header > :is(h2, h3, h4, h5, h6) { margin: 0; font-size: var(--ds-text-label); font-weight: var(--ds-weight-semibold); }
+  .evenform-facet-list-summary { font-size: var(--ds-text-caption); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .evenform-facet-list-options { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .evenform-facet-list-option { --_share-color: var(--ds-facet-share-color, color-mix(in oklab, var(--muted-foreground) 16%, transparent)); position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: var(--ds-control-gap); width: 100%; min-height: var(--ds-facet-option-height, calc(var(--ds-control-height) - var(--ds-space-2))); padding: var(--ds-space-1) var(--ds-space-2); overflow: hidden; border-radius: var(--ds-radius-control); font-size: var(--ds-text-label); text-align: start; color: var(--foreground); }
+  button.evenform-facet-list-option { cursor: pointer; transition: background-color var(--ds-duration-fast) var(--ds-ease-out); }
+  button.evenform-facet-list-option:hover { background: var(--muted); }
+  button.evenform-facet-list-option:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+  button.evenform-facet-list-option:disabled { opacity: .5; cursor: default; }
+  .evenform-facet-list-option[aria-pressed="true"] { --_share-color: var(--ds-facet-share-selected-color, color-mix(in oklab, var(--primary) 22%, transparent)); background: var(--accent); color: var(--accent-foreground); font-weight: var(--ds-weight-medium); }
+  .evenform-facet-list-label { min-width: 0; overflow-wrap: anywhere; }
+  .evenform-facet-list-count { flex-shrink: 0; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .evenform-facet-list-option[aria-pressed="true"] .evenform-facet-list-count { color: var(--ds-accent-muted-foreground); }
+  .evenform-facet-list-share { position: absolute; inset-block-end: 0; inset-inline-start: 0; z-index: -1; width: var(--_share); height: var(--ds-facet-share-height, 3px); background: var(--_share-color); }
+  .evenform-facet-list-more { align-self: flex-start; }
+
+  /* ProportionBar */
+  .evenform-proportion-bar { display: flex; flex-direction: column; gap: var(--ds-space-2); min-width: 0; }
+  .evenform-proportion-bar-track { display: flex; gap: var(--ds-proportion-bar-gap, 2px); height: var(--ds-proportion-bar-height, 0.625rem); overflow: hidden; border-radius: 999px; background: var(--muted); }
+  .evenform-proportion-bar-segment { min-width: 0; background: var(--_segment-color); transition: opacity var(--ds-duration-fast) var(--ds-ease-out); }
+  .evenform-proportion-bar-segment[data-interactive] { cursor: pointer; }
+  .evenform-proportion-bar[data-filtering] .evenform-proportion-bar-segment:not([data-selected]) { opacity: .3; }
+  .evenform-proportion-bar-legend { display: flex; flex-wrap: wrap; gap: var(--ds-space-1) var(--ds-space-3); margin: 0; padding: 0; list-style: none; font-size: var(--ds-text-label); }
+  .evenform-proportion-bar-legend :is(button, span:not([class])) { display: inline-flex; align-items: center; gap: var(--ds-space-1); padding: 2px var(--ds-space-1); border-radius: var(--ds-radius-control); color: var(--foreground); }
+  .evenform-proportion-bar-legend button { cursor: pointer; transition: background-color var(--ds-duration-fast) var(--ds-ease-out); }
+  .evenform-proportion-bar-legend button:hover { background: var(--muted); }
+  .evenform-proportion-bar-legend button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .evenform-proportion-bar-legend button[aria-pressed="true"] { background: var(--accent); color: var(--accent-foreground); }
+  .evenform-proportion-bar-swatch { width: 0.625rem; height: 0.625rem; flex-shrink: 0; border-radius: 2px; background: var(--_segment-color); }
+  .evenform-proportion-bar-count { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .evenform-proportion-bar-legend button[aria-pressed="true"] .evenform-proportion-bar-count { color: var(--ds-accent-muted-foreground); }
+}

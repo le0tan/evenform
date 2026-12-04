@@ -103,12 +103,37 @@ function InlineCode({ className, ...props }: ComponentProps<"code">) {
   )
 }
 
+/**
+ * A scrollable, keyboard-reachable region for a wide table inside Prose. Map a
+ * Markdown renderer's `table` to it, e.g. `components={{ table: ProseTable }}`.
+ */
+function ProseTable({
+  label = "Table",
+  ...props
+}: ComponentProps<"table"> & { label?: string; node?: unknown }) {
+  // Markdown renderers pass their syntax node; it is not a DOM attribute.
+  const { node, ...tableProps } = props
+  void node
+  return (
+    <div
+      data-slot="prose-table"
+      className="evenform-prose-table"
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+    >
+      <table {...tableProps} />
+    </div>
+  )
+}
+
 export {
   Title,
   Text,
   Prose,
   Blockquote,
   InlineCode,
+  ProseTable,
   type TitleProps,
   type TextProps,
   type ProseProps,

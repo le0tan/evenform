@@ -44,6 +44,11 @@
   .evenform-code-language { margin-inline-start: var(--ds-control-gap); color: var(--ds-reading-muted-foreground); }
   .evenform-code-block pre { margin: 0; overflow: auto; padding: var(--ds-code-block-inset, var(--ds-card-padding)); font-family: var(--font-mono, monospace); font-size: var(--ds-text-label); line-height: var(--ds-line-height-body); tab-size: 2; }
   .evenform-code-block pre:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+  .evenform-syntax-key { color: var(--ds-syntax-key); }
+  .evenform-syntax-string { color: var(--ds-syntax-string); }
+  .evenform-syntax-number { color: var(--ds-syntax-number); }
+  .evenform-syntax-literal { color: var(--ds-syntax-literal); }
+  .evenform-syntax-punctuation { color: var(--ds-syntax-punctuation); }
   .evenform-carousel { position: relative; min-width: 0; }
   .evenform-carousel-viewport { overflow: hidden; border-radius: var(--ds-carousel-radius, var(--ds-radius-base)); touch-action: pan-y pinch-zoom; }
   .evenform-carousel-viewport:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

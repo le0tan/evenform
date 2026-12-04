@@ -1,6 +1,10 @@
-import { useId, type ComponentProps, type ReactNode } from "react"
+import { useId, useMemo, type ComponentProps, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
+import { tokenizeJson } from "@/lib/json"
 import { CopyButton } from "@/components/ui/copy-button"
+
+/** Above this size JSON renders as plain text unless `highlight` is forced on. */
+const AUTO_HIGHLIGHT_LIMIT = 50_000
 
 type CodeBlockProps = Omit<ComponentProps<"figure">, "children"> & {
   code: string
@@ -10,6 +14,8 @@ type CodeBlockProps = Omit<ComponentProps<"figure">, "children"> & {
   copyable?: boolean
   copyLabel?: string
   codeProps?: ComponentProps<"code">
+  /** Token colours for `language="json"`. Defaults to on for payloads up to 50,000 characters. */
+  highlight?: boolean
 }
 
 function CodeBlock({
@@ -20,10 +26,19 @@ function CodeBlock({
   copyable = true,
   copyLabel = "Copy code",
   codeProps,
+  highlight,
   className,
   ...props
 }: CodeBlockProps) {
   const id = useId()
+  const json = language?.toLowerCase() === "json"
+  const tokens = useMemo(
+    () =>
+      json && (highlight ?? code.length <= AUTO_HIGHLIGHT_LIMIT)
+        ? tokenizeJson(code)
+        : null,
+    [json, highlight, code]
+  )
   const hasCaption = !!(filename || language || caption)
   return (
     <figure
@@ -63,7 +78,17 @@ function CodeBlock({
             codeProps?.className
           )}
         >
-          {code}
+          {tokens
+            ? tokens.map((token, index) =>
+                token.kind ? (
+                  <span key={index} className={`evenform-syntax-${token.kind}`}>
+                    {token.text}
+                  </span>
+                ) : (
+                  token.text
+                )
+              )
+            : code}
         </code>
       </pre>
     </figure>
