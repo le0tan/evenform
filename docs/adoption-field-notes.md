@@ -19,6 +19,7 @@ it is not evidence of backend integration or universal host compatibility.
 | Six auto-fit metrics became cramped before the useful content grid breakpoint; large metric typography was excessive in the inspector. | StatGroup now accepts `--ds-stat-group-columns`; Stat accepts `--ds-stat-value-size`. | Defaults stay unchanged. The product selects three desktop columns, two mobile columns and smaller inspector metrics in CSS. |
 | HeaderShell retained desktop horizontal padding on a narrow screen. | Its mobile padding follows the existing AppShell cap of `min(page-padding, space-4)`. | Header/main/footer remain aligned; responsive children still belong to the application. |
 | Chart animation did not follow the JavaScript reduced-motion preference. | EvenformChart disables VChart animation when the media query matches and listens for preference changes. | CSS motion and application scrolling require their own reduced-motion paths. |
+| Refreshing a live chart's data released and recreated the VChart instance, flashing the loading message on every poll. | EvenformChart keeps one instance per mount and applies a new `spec` with `updateSpecSync`; only a retry or palette change recreates it. | Callers still memoise `spec`; an unchanged spec with a new identity costs one in-place update. |
 
 ## What tokens can and cannot solve
 
