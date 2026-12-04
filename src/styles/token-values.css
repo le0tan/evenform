@@ -156,6 +156,12 @@
   --ds-destructive-strong: color-mix(in oklab, var(--ds-red-600) 78%, var(--ds-neutral-950));
   /* Supporting text on selected/highlighted accent surfaces. */
   --ds-accent-muted-foreground: var(--accent-foreground);
+  /* Code syntax roles; independent of status and chart colors. ≥ 4.5:1 on --muted. */
+  --ds-syntax-key: color-mix(in oklab, var(--ds-violet-600) 85%, var(--ds-neutral-950));
+  --ds-syntax-string: color-mix(in oklab, var(--ds-teal-600) 85%, var(--ds-neutral-950));
+  --ds-syntax-number: color-mix(in oklab, var(--ds-cyan-600) 85%, var(--ds-neutral-950));
+  --ds-syntax-literal: color-mix(in oklab, var(--ds-rose-600) 85%, var(--ds-neutral-950));
+  --ds-syntax-punctuation: var(--muted-foreground);
   /* Categorical data colors are independent of action/status colors. */
   --ds-chart-series-1: var(--chart-1);
   --ds-chart-series-2: var(--chart-2);
@@ -196,6 +202,10 @@
 }
 .dark {
   --ds-success: var(--ds-green-300);
+  --ds-syntax-key: var(--ds-violet-400);
+  --ds-syntax-string: var(--ds-teal-400);
+  --ds-syntax-number: var(--ds-cyan-400);
+  --ds-syntax-literal: var(--ds-rose-400);
   --ds-info: var(--ds-blue-400);
   --ds-warning: var(--ds-amber-400);
   --ds-destructive-strong: color-mix(in oklab, var(--ds-red-400) 60%, var(--ds-neutral-0));

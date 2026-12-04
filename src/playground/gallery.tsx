@@ -33,6 +33,7 @@ const DataFormsGallery = lazy(() => import("./data-forms-gallery").then(m => ({d
 const MediaAidsGallery = lazy(() => import("./media-aids-gallery").then(m => ({default: m.MediaAidsGallery})))
 
 const UtilityAidsGallery = lazy(() => import("./utility-aids-gallery").then(m => ({default: m.UtilityAidsGallery})))
+const ReviewAidsGallery = lazy(() => import("./review-aids-gallery").then(m => ({default: m.ReviewAidsGallery})))
 const ContentAidsGallery = lazy(() => import("./content-aids-gallery").then(m => ({default: m.ContentAidsGallery})))
 
 const DesignToolsGallery = lazy(() => import("./design-tools-gallery").then(m => ({default: m.DesignToolsGallery})))
@@ -58,6 +59,7 @@ export function Gallery() {
       <ShowcasePagePanel active={section === "lists"}><Suspense fallback={<p role="status">Loading lists and tag controls…</p>}><ListInputAidsGallery /></Suspense></ShowcasePagePanel>
       <ShowcasePagePanel active={section === "dataforms"}><Suspense fallback={<p role="status">Loading components…</p>}><DataFormsGallery /></Suspense></ShowcasePagePanel>
       <ShowcasePagePanel active={section === "media"}><Suspense fallback={<p role="status">Loading components…</p>}><MediaAidsGallery /></Suspense></ShowcasePagePanel>
+      <ShowcasePagePanel active={section === "review"}><Suspense fallback={<p role="status">Loading components…</p>}><ReviewAidsGallery /></Suspense></ShowcasePagePanel>
       <ShowcasePagePanel active={section === "utilities"}><Suspense fallback={<p role="status">Loading components…</p>}><UtilityAidsGallery /><ContentAidsGallery /></Suspense></ShowcasePagePanel>
       <ShowcasePagePanel active={section === "tools"}><Suspense fallback={<p role="status">Loading design tools…</p>}><DesignToolsGallery /></Suspense></ShowcasePagePanel>
       <ShowcasePagePanel active={section === "specialized"}><Suspense fallback={<p role="status">Loading design tools…</p>}><SpecializedAidsGallery /></Suspense></ShowcasePagePanel>

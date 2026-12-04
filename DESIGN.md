@@ -90,6 +90,7 @@ Appearance lab 的 General / Tokens / Export 与全局 Design tokens 面板共�
 | 页面级层级 | `--ds-layer-raised/sticky/overlay/toast/top`；组件内部 0–2 的局部层级保持局部 |
 | 独立表达状态的控件轮廓（Checkbox / Radio / Switch） | `--ds-control-border`（对背景 ≥ 3:1） |
 | Destructive 着色面 / 着色面上的文字 | `--ds-destructive-surface` / `--ds-destructive-strong` |
+| 代码语法色（键 / 字符串 / 数字 / 字面量 / 标点） | `--ds-syntax-key/string/number/literal/punctuation`；与状态色、图表分类色独立，在 `--muted` 上 ≥ 4.5:1 |
 | 选中/高亮 accent 面上的辅助文字 | `--ds-accent-muted-foreground`；自定义选中面用 `data-ds-surface="accent"` 接入 |
 
 Table 行高由 `--ds-control-height` 派生，随密度与控件尺寸一起变化。

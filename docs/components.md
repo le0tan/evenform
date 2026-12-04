@@ -19,6 +19,7 @@
 | 任务 / 模块 | 主要导出与配置 | 交互与边界 |
 | --- | --- | --- |
 | 操作 `button`、`button-group` | Button/buttonVariants；ButtonGroup/ButtonGroupText | Button 使用 variant、size、Base UI render；ButtonGroup 是普通操作分组，箭头选值用 ToggleGroup |
+| 图标操作 `icon-button` | IconButton/label/tooltip/tooltipSide/size | 只有图标的 Button；label 同时是可访问名称和 hover/focus 提示，不用原生 title 替代；`render={<a … />}` + `nativeButton={false}` 作为链接 |
 | 文本 `input`、`textarea`、`label` | Input、Textarea、Label | 保留原生 props；应用提供名称、值、验证和提交 |
 | 输入组合 `input-group` | InputGroup、InputGroupAddon/align、InputGroupInput、InputGroupTextarea | 前后缀与操作容器，不接管控件状态 |
 | 搜索 `search-field` | SearchField/value/onValueChange、clearLabel、groupClassName | 清空走同一值回调并恢复焦点；ref 指向 input；检索、节流与请求状态归应用 |
@@ -72,6 +73,7 @@ Select 的触发器限制在可用容器内，长纯文本选中值单行省略�
 | `sidebar` | SidebarProvider/useSidebar；Sidebar/Header/Content/Footer/Group/Menu 等部件、Trigger/Rail/Inset；mobileFinalFocus/onMobileOpenChangeComplete | 桌面导航与移动 Sheet、side/variant/collapsible；mobileFinalFocus 与 onMobileOpenChangeComplete 透传移动浮层的焦点和关闭生命周期，路由与示例定位仍由应用负责；SidebarInset 是 main，已有 shell 中避免重复 main；Provider 不注册全局快捷键，应用自行处理并避开编辑焦点 |
 | `breadcrumb` | Breadcrumb/List/Item/Link/Page/Separator/Ellipsis；BreadcrumbPath/items | 原生路径链接，最后项 aria-current=page；路由由应用提供 |
 | `pagination` | Pagination/Content/Item/Link/Ellipsis；PaginationControls/page/pageCount/onPageChange/disabled | Controls 从 1 开始；URL 分页用链接 parts；数据与页数归应用 |
+| `pagination-bar` | PaginationBar/page/pageSize/total/pageCount/hasNextPage/onPageChange/onPageSizeChange/pageSizes；formatRange/formatPage/formatPageSize 与各 label | 范围摘要 + 每页条数 + 上/下一页，不依赖表格引擎；page 从 1 开始，pageSize 可为 Infinity；total 未知时不显示范围，用 hasNextPage 表达游标分页；数据切片、URL 状态归应用。DataTablePagination 是绑定 TanStack 实例的同一组件 |
 | `navigation-menu` | NavigationMenu/Item/List/Trigger/Content/Link/Icon；Overlay/Popup/Viewport/Portal/Positioner | 站内导航链接；Overlay 组合 Portal/Positioner/Popup，默认 Viewport；操作命令用菜单 |
 | `dropdown-menu` | DropdownMenu/Trigger/Content/Item/Group/GroupLabel（兼容 Label）/Separator、CheckboxItem/RadioGroup/RadioItem、Sub/SubTrigger/SubContent、Shortcut | Base UI 菜单/子菜单；Content 的 side/align/offset 可配；Shortcut 只显示文字 |
 | `context-menu` | ContextMenu/Trigger/Content/LinkItem；Item/Group/Label/Separator/Checkbox/Radio/Sub/Shortcut parts | Base UI 右键入口，Evenform 在 Trigger 桥接 ContextMenu 键与 Shift+F10；复用菜单 parts；触发区域需可聚焦并有可访问名称 |
@@ -93,12 +95,14 @@ Select 的触发器限制在可用容器内，长纯文本选中值单行省略�
 | `data-table` | useDataTable、dataTableFeatures、DataTable/ColumnHeader/TreeCell/ResizeHandle/Checkbox/Pagination；DataTableColumnDef/Instance/Options 等类型 | **TanStack Table v9** registry 与语义 renderer；排序、全局/列过滤、列可见、选择、分页、展开、列固定/尺寸/调整；getSubRows 驱动树行，resizableColumns 渲染调整手柄；保留 manual* 与 state callbacks；无网络、表格虚拟化或电子表格编辑 |
 | `virtual-list` | 泛型 VirtualList/items/getItemKey/renderItem/label/estimateSize；overscan/virtualized/emptyContent/itemClassName；VirtualListProps/VirtualListHandle/scrollElement/scrollToIndex/measure | TanStack Virtual **v3** 纵向窗口渲染、动态行测量与稳定 key；含焦点的行保持挂载，删除该数据行后的焦点由应用处理；原生 ul/li、aria-setsize/posinset，非 listbox/树/表格；virtualized=false 可保留完整 DOM |
 | `rich-text-editor` | RichTextEditor/label/content/defaultContent/onUpdate/readOnly/disabled/extensions/renderToolbar/footer/onEditorReady | Tiptap JSON 文档模型；默认粗/斜体、标题、列表、链接、撤销/重做；内容同步避免回调循环，immediatelyRender=false；应用拥有保存、可信扩展和外部渲染策略 |
-| `typography` | Title/as/size；Text/as/size/tone/weight；Prose/as/measure；Blockquote/InlineCode | 标题语义与大小独立；原生/ref props 随元素；Prose 管理直属内容（包括 Text/Blockquote）的段间距，直属 span 按内容块排版；不解析或净化 HTML/Markdown |
+| `typography` | Title/as/size；Text/as/size/tone/weight；Prose/as/measure；Blockquote/InlineCode；ProseTable/label | 标题语义与大小独立；原生/ref props 随元素；Prose 管理直属内容（包括 Text/Blockquote）的段间距，直属 span 按内容块排版；Markdown 渲染器输出的原生 blockquote、code、pre、table、img、hr、嵌套列表和任务列表也按相同角色排版。宽表映射到 ProseTable 获得可聚焦的横向滚动区域。不解析或净化 HTML/Markdown，解析器与可信来源归应用 |
 | `editable-text` | EditableText/label/value/defaultValue/onValueChange/onSave/onCancel/validate；multiline/disabled/readOnly/name/renderValue/inputProps/textareaProps；EditableTextProps | 编辑草稿与提交值分离；Enter 或多行 Ctrl/Command+Enter 保存，Escape 取消；onSave 支持 Promise，失败保留草稿并显示错误；保存成功再提交，焦点返回编辑按钮；文案/instructions 可配 |
 | `expandable-text` | ExpandableText/children/lines/expanded/defaultExpanded/onExpandedChange/expandLabel/collapseLabel/textClassName；ExpandableTextProps | 纯文本多行截断与展开；ResizeObserver/字体加载后测量真实溢出，只在需要时提供带 aria-expanded 的按钮；不解析 HTML、不替代 RichTextEditor |
-| `code-block`、`copy-button` | CodeBlock/code/language/filename/caption/copyable/codeProps；CopyButton/value/onCopy/onCopyError | 代码按文本渲染与滚动，无内置语法高亮；复制支持异步字符串和成功/失败反馈，仍依赖浏览器安全上下文/许可；icon 尺寸只显示状态图标，文案保留给可访问名称和 live region |
+| `code-block`、`copy-button` | CodeBlock/code/language/filename/caption/copyable/highlight/codeProps；CopyButton/value/onCopy/onCopyError | 代码按文本渲染与滚动；`language="json"` 默认用 `--ds-syntax-*` 着色（≤ 50,000 字符，`highlight` 可强制开关），其他语言不高亮；复制支持异步字符串和成功/失败反馈，仍依赖浏览器安全上下文/许可；icon 尺寸只显示状态图标，文案保留给可访问名称和 live region |
+| `json-tree`、`lib/json` | JsonTree/value/label/defaultExpandDepth/pageSize/toolbar/copyable 与各 label；parseJson、parseJsonDocument、stringifyJson、tokenizeJson | 只读折叠查看；展开/收起全部、复制、每层超过 pageSize 时分批显示；parseJson 把超出安全整数范围的整数保留为 bigint，stringifyJson 原样输出。不编辑、不做 YAML 或 schema 推断 |
+| `identifier` | Identifier/value/display/truncate=end/middle/start/none/head/tail/mono/copyable/href 与各 label、writeText | ID、hash、路径或 URL：可见部分截断，复制/打开/可访问名称始终用完整值；操作的点击和按键不冒泡到可点击的行 |
 | `card` | Card/Header/Title/Description/Action/Content/Footer；Card/size | 独立内容/操作边界；不自动给每节加 Card；尺寸与 inset 契约见 DESIGN |
-| `badge`、`tag` | Badge/badgeVariants；Tag/onRemove/removeLabel/disabled | 状态配文字；Tag 可移除；外观不推导状态机 |
+| `badge`、`tag`、`status-dot` | Badge/badgeVariants；Tag/onRemove/removeLabel/disabled；StatusDot/tone/pulse | 状态配文字；Tag 可移除；StatusDot 的 tone 为 success/info/warning/destructive/neutral/neutral-subtle，pulse 表示进行中并在减少动态效果时停止；外观不推导状态机，业务状态到 tone 的映射归应用 |
 | `badge-group`、`indicator` | BadgeGroup/badge/action/children；Indicator/label/count/max/showZero/indicator | 组合说明/动作与未读点/数量；Indicator 名称必填；未读持久化归应用 |
 | `avatar`、`avatar-group` | Avatar/Image/Fallback/Badge/Group/GroupCount；avatar-group 的 AvatarGroup 增加 overflow/overflowLabel | 复用尺寸和加载 fallback；聚合数量由应用计算 |
 | `aspect-ratio`、`image` | AspectRatio/ratio；Image/alt/fallback/loadingFallback/errorLabel/containerProps | 比例保留空间；原生图片 props/ref 属于 img，布局用 containerProps；src/srcSet 改变重置加载状态 |
@@ -138,6 +142,7 @@ DataTable 的 columns/data 引用应稳定；跨服务端分页选择时传 getR
 | `content-layout`、`page-navigation` | ContentLayout/navigation/aside；PageNavigation/items/activeId | 正文 article、可读宽度、支持栏；原生锚点，activeId 来自路由/observer；不生成第二个 main |
 | `detail-layout`、`description-list` | DetailLayout/header/aside/footer；DescriptionList/DescriptionItem | 单条记录详情；dl/dt/dd、columns=1/2、divided，按容器宽度换行；二维对照用 Table |
 | `split-layout` | SplitLayout/list/activePane/listLabel/detailLabel | 列表/详情双栏，窄容器仅显示 activePane；两栏保持挂载；选择、返回、路由和切换焦点归应用 |
+| `list-row` | ListRow/title/description/leading/trailing/selected/tone/chevron/render | 整行 button（render 可换成链接）；selected 在 button 上为 aria-pressed、在链接上为 aria-current，选中使用 accent 配对；tone 画状态边条，必须配可见状态文字；行内不要放其他控件，操作放在行外 |
 | `dashboard-layout` | DashboardLayout/Grid/Item | 局部 --ds-dashboard-columns / --ds-dashboard-span 配宽布局，窄容器按 DOM 顺序堆叠；不接管数据/拖动 |
 | `form-layout`、`form-section` | FormLayout/header/footer；FormLayoutSection/title/description；FormSection/title/description/columns/surface | FormLayout 是 form，Section 为 fieldset/legend；宽容器侧标签/两列；避免嵌套 form，保留原生 disabled；提交/验证归应用；`surface` 给独立面板卡片边界，legend 留在内边距内 |
 | `auth-layout` | AuthLayout/brand/aside/footer | 聚焦/分栏账号页面，不生成 main；应用提供 landmark、认证、会话和错误 |
@@ -145,6 +150,7 @@ DataTable 的 columns/data 引用应稳定；跨服务端分页选择时传 getR
 | `empty-state`、`result` | EmptyState/title/description/icon/actions/headingLevel；Result/status | 空内容与 success/error/forbidden/not-found 结果；产品提供准确文案/恢复动作，不自动重定向/重试 |
 | `status-message`、`banner` | StatusMessage/tone/title/icon/actions；Banner/tone/icon/actions/onDismiss | 局部反馈/页面公告，默认无 live role；按需显式 role=status/alert；Banner 移除由应用控制 |
 | `stat` | StatGroup/divided；Stat/label/value/change/help/actions | dl 展示数值；CSS `--ds-stat-group-columns` 配置分列、`--ds-stat-value-size` 配置数值字号；change.tone=beneficial/adverse/neutral；应用提供方向/比较周期和计算，不从正负号推断利好；`divided` 用行内分隔线代替间距，换行后每行首项不带分隔线 |
+| `facet-list`、`proportion-bar` | FacetList/title/summary/options/total/selected/onSelectedChange/limit/headingLevel/formatCount；ProportionBar/label/segments/total/selected/onSelectedChange/legend/formatCount | FacetList 显示一个维度的取值、数量与占比底条，传 onSelectedChange 时每项是 aria-pressed 按钮，limit 之外的已选值保持可见；ProportionBar 是部分占整体的堆叠条加精确图例，片段保持真实宽度，图例承担名称、数字和选择，selectable=false 的片段只显示。纯 HTML/CSS，不是图表；维度内外的“或/且”、计数口径和筛选结果归应用 |
 | `timeline`、`steps` | Timeline/TimelineItem；Steps/Step | 有序事件/步骤进度；time 可用原生 time；Step 状态显式给出；不自动排序/推进流程 |
 | `step-form` | StepForm/StepFormStep；steps/currentStep/onStepChange/onComplete、busy/disabled、children render prop | 从 0 开始；发出 next/previous 请求，应用验证并修改状态；默认步骤变化后聚焦标题；不自动提交 |
 | `calendar-agenda` | CalendarAgenda、AgendaDay/date/actions/empty、AgendaEvent/title/time/meta/actions | 按日事件列表，分组/顺序/时区归应用；empty 指定时替代当天列表 |
@@ -401,6 +407,20 @@ export function DocumentEditor({ document, onDocumentChange }: {
 ```
 
 content 为受控文档；defaultContent 只用于初始内容。extensions 只接收可信的 Tiptap 扩展；新增 schema 后要同步持久文档兼容策略。renderToolbar 可替换默认工具栏，onEditorReady 提供实际 Editor；不要自行绕过 disabled/readOnly 状态。服务端保存、协作冲突、导入 HTML 和展示内容的安全策略由应用负责。
+
+### Markdown 报告：解析器归应用，排版归 Prose
+
+```tsx
+import Markdown from "react-markdown"
+import remarkGfm from "remark-gfm"
+import { Prose, ProseTable } from "@/components/ui/typography"
+
+<Prose>
+  <Markdown remarkPlugins={[remarkGfm]} components={{ table: ProseTable }}>{report}</Markdown>
+</Prose>
+```
+
+Prose 只提供排版，不引入解析器，也不净化内容；不可信来源保持渲染器默认的 HTML 禁用。需要把图片、链接映射到产品自己的预览或路由时，在 `components` 里替换对应元素。
 
 ### 事件日历：提供事件激活入口和实际时区
 

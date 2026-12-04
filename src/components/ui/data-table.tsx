@@ -1,6 +1,5 @@
 import {
   useCallback,
-  useId,
   useLayoutEffect,
   useRef,
   type ComponentProps,
@@ -40,7 +39,6 @@ import {
   ArrowUpIcon,
   ArrowUpDownIcon,
   ChevronDownIcon,
-  ChevronLeftIcon,
   ChevronRightIcon,
 } from "lucide-react"
 import {
@@ -53,8 +51,7 @@ import {
   TableCaption,
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
+import { PaginationBar, type PaginationBarProps } from "@/components/ui/pagination-bar"
 import { cn } from "@/lib/utils"
 
 // Stable v9 registry: consumers retain controlled state and manual row-model options.
@@ -448,73 +445,34 @@ function DataTableCheckbox({
   )
 }
 
-type DataTablePaginationProps<TData extends RowData> = ComponentProps<"nav"> & {
+type DataTablePaginationProps<TData extends RowData> = Omit<
+  PaginationBarProps,
+  "page" | "pageSize" | "total" | "pageCount" | "hasNextPage" | "onPageChange" | "onPageSizeChange"
+> & {
   table: DataTableInstance<TData>
-  pageSizes?: number[]
-  pageSizeLabel?: string
-  allRowsLabel?: string
-  previousLabel?: string
-  nextLabel?: string
-  formatPage?: (page: number, pageCount: number) => ReactNode
 }
+/** PaginationBar bound to a table instance's pagination state. */
 function DataTablePagination<TData extends RowData>({
   table,
-  pageSizes = [10, 20, 50],
-  pageSizeLabel = "Rows per page",
-  allRowsLabel = "All rows",
-  previousLabel = "Previous page",
-  nextLabel = "Next page",
-  formatPage = (page, pageCount) =>
-    pageCount < 0
-      ? `Page ${page}`
-      : pageCount === 0
-        ? "No pages"
-        : `Page ${page} of ${pageCount}`,
   className,
   ...props
 }: DataTablePaginationProps<TData>) {
-  const pageSizeId = useId()
   const { pageIndex, pageSize } = table.state.pagination
-  const sizes = [...new Set([...pageSizes, pageSize])].filter(
-    (size) => size > 0 && (Number.isFinite(size) || size === Infinity)
-  )
+  const pageCount = table.getPageCount()
+  const rowCount = table.getRowCount()
   return (
-    <nav
+    <PaginationBar
       aria-label="Table pagination"
       {...props}
       className={cn("evenform-data-table-pagination", className)}
-    >
-      <div className="evenform-data-table-page-size">
-        <Label htmlFor={pageSizeId}>{pageSizeLabel}</Label>
-        <Select value={String(pageSize)} onValueChange={(value) => { if (value !== null) table.setPageSize(Number(value)) }}>
-          <SelectTrigger id={pageSizeId}><SelectValue>{pageSize === Infinity ? allRowsLabel : pageSize}</SelectValue></SelectTrigger>
-          <SelectContent>{sizes.map(size => <SelectItem key={size} value={String(size)}>{size === Infinity ? allRowsLabel : size}</SelectItem>)}</SelectContent>
-        </Select>
-      </div>
-      <span className="evenform-data-table-page-status" aria-live="polite">
-        {formatPage(pageIndex + 1, table.getPageCount())}
-      </span>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        aria-label={previousLabel}
-        disabled={!table.getCanPreviousPage()}
-        onClick={() => table.previousPage()}
-      >
-        <ChevronLeftIcon aria-hidden="true" />
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        aria-label={nextLabel}
-        disabled={!table.getCanNextPage()}
-        onClick={() => table.nextPage()}
-      >
-        <ChevronRightIcon aria-hidden="true" />
-      </Button>
-    </nav>
+      page={pageIndex + 1}
+      pageSize={pageSize}
+      total={pageCount >= 0 && rowCount >= 0 ? rowCount : undefined}
+      pageCount={pageCount}
+      hasNextPage={table.getCanNextPage()}
+      onPageChange={(page) => table.setPageIndex(page - 1)}
+      onPageSizeChange={(size) => table.setPageSize(size)}
+    />
   )
 }
 

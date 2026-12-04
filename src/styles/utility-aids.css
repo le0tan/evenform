@@ -36,6 +36,26 @@
   .evenform-prose :where(ul) { list-style: disc; }
   .evenform-prose :where(ol) { list-style: decimal; }
   .evenform-prose :where(li + li) { margin-block-start: var(--ds-space-2); }
+  /* Raw Markdown/HTML output: the same roles as Blockquote, InlineCode and Table. */
+  .evenform-prose :where(li > ul, li > ol) { margin-block-start: var(--ds-space-2); }
+  .evenform-prose :where(li > p) { margin-block: 0; }
+  .evenform-prose :where(li > p + p) { margin-block-start: var(--ds-space-2); }
+  .evenform-prose :where(strong, b) { font-weight: var(--ds-weight-semibold); }
+  .evenform-prose :where(blockquote:not(.evenform-blockquote)) { margin-inline: 0; padding-inline-start: var(--ds-blockquote-inset, var(--ds-control-padding-x)); border-inline-start: var(--ds-border-width) solid var(--border); color: var(--ds-reading-muted-foreground); }
+  .evenform-prose :where(blockquote:not(.evenform-blockquote) > * + *) { margin-block-start: var(--ds-space-2); }
+  .evenform-prose :where(:not(pre) > code:not(.evenform-inline-code)) { border-radius: var(--ds-inline-code-radius, var(--ds-space-1)); background: var(--muted); padding: .125em .3em; font-family: var(--ds-font-mono); font-size: .9em; }
+  .evenform-prose :where(pre) { overflow: auto; padding: var(--ds-space-3) var(--ds-control-padding-x); border-radius: var(--ds-radius-base); background: var(--ds-code-block-background, var(--muted)); font-family: var(--ds-font-mono); font-size: var(--ds-text-label); line-height: var(--ds-line-height-body); tab-size: 2; }
+  .evenform-prose :where(pre code) { font: inherit; }
+  .evenform-prose :where(hr) { height: 0; border: 0; border-block-start: var(--ds-border-width) solid var(--border); }
+  .evenform-prose :where(img) { max-width: 100%; height: auto; border-radius: var(--ds-radius-base); }
+  .evenform-prose :where(table) { width: 100%; border-collapse: collapse; font-size: var(--ds-text-label); font-variant-numeric: tabular-nums; }
+  .evenform-prose :where(th, td) { padding: var(--ds-space-2) var(--ds-space-3); border-block-end: var(--ds-border-width) solid var(--border); text-align: start; vertical-align: top; }
+  .evenform-prose :where(th) { font-weight: var(--ds-weight-semibold); color: var(--foreground); }
+  .evenform-prose :where(.contains-task-list) { padding-inline-start: 0; list-style: none; }
+  .evenform-prose :where(.task-list-item input) { margin-inline-end: var(--ds-space-2); vertical-align: middle; }
+  .evenform-prose-table { max-width: 100%; overflow-x: auto; }
+  .evenform-prose-table:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .evenform-prose-table > table { width: auto; min-width: 100%; }
   .evenform-blockquote { margin: 0; padding-inline-start: var(--ds-blockquote-inset, var(--ds-control-padding-x)); border-inline-start: var(--ds-border-width) solid var(--border); color: var(--foreground); }
   .evenform-blockquote > :first-child { margin-block-start: 0; }
   .evenform-blockquote > :last-child { margin-block-end: 0; }

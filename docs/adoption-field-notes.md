@@ -280,3 +280,33 @@ nested dismissal from a Sheet and a Dialog, the icon CopyButton hit area, overla
 width tokens, FormSection surface (including the title-to-fields gap with and
 without a description) and divided StatGroup in light/dark, both densities and a
 390px viewport.
+
+## Four consumers compared
+
+Four products now run on source adoptions: a workflow visualiser with SSR, a
+batch submission and review app, a trajectory review site, and a static review
+site. None of them patched an adopted file, so every gap appeared as product
+code. A pattern was promoted when at least two products rebuilt it, it carried
+no business meaning, and existing APIs could not express it. Two of the products
+come from the same team, so overlap between only those two counts for less.
+
+| Rebuilt in products | Promoted as | Boundary |
+| --- | --- | --- |
+| Range summary + page size + previous / "n of N" / next, in three products; DataTablePagination needed a TanStack instance and PaginationControls is a page-number list. | `PaginationBar`; DataTablePagination now renders it and gains the range summary. | Page state, slicing and URL persistence stay in the product. |
+| react-markdown output restyled element by element in two products. | Prose styles raw blockquote, code, pre, table, img, hr, nested and task lists; `ProseTable` for wide tables. | No Markdown dependency or sanitising; recipe in components.md. |
+| A JSON/YAML payload viewer with int64-safe parsing and token colours borrowed from chart categories, and a collapsible JSON tree. Previously deferred until a second consumer. | `--ds-syntax-*` tokens, JSON highlighting in CodeBlock, `JsonTree`, `lib/json`. | Read-only; YAML detection and schema-aware rendering stay in products. |
+| Truncated IDs and URLs with copy and open actions in three products. Previously deferred. | `Identifier`. | Display formatting such as host + path is passed as `display`. |
+| Icon-only buttons named by native `title` or a local Button + Tooltip wrapper. | `IconButton`. | — |
+| Value · count · share rows toggling a filter, and a stacked outcome bar whose legend filters. Previously deferred. | `FacetList`, `ProportionBar`. | Plain HTML/CSS, not charts. OR/AND rules and count bases stay in products. |
+| Selectable record rows with hover/selected/focus states and a status edge in four products. | `ListRow`. | Other controls sit outside the row. |
+| Lifecycle status dots (queued, running, done, failed, cancelled) with local colour maps in three products. | `StatusDot`. | Business status to tone mapping stays in products. |
+
+Kept in products: a visx Gantt engine and an explanatory timeline diagram, a
+screenshot frame scrubber (one domain), polling controls (one full
+implementation; compose Countdown), a select trigger prefix label and an inline
+glossary toggletip (one product each).
+
+Two products adopted before `evenform-catalog.md` existed and rebuilt modules
+that already shipped: a toast, an image zoom dialog, direct clipboard writes and
+segmented controls made of pressed Buttons. That is an adoption gap, addressed by
+re-exporting with the catalog rather than by new APIs.
