@@ -107,6 +107,15 @@ export function EvenformChart({ spec, label, description, className, palette = "
   const container = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
   const [attempt, setAttempt] = useState(0)
+  // The chart lives across spec changes: new data updates it in place instead of
+  // releasing and recreating the canvas, which would flash the loading state.
+  const specRef = useRef(spec)
+  const syncRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    specRef.current = spec
+    syncRef.current?.()
+  }, [spec])
 
   useEffect(() => {
     const host = container.current!
@@ -118,6 +127,7 @@ export function EvenformChart({ spec, label, description, className, palette = "
     const fail = () => { if (!disposed) setStatus("error") }
     const themedSpec = () => {
       const theme = readTheme(host, palette)
+      const spec = specRef.current
       return { ...spec, ...(prefersReducedMotion(host) ? { animation: false } : {}), theme, ...(spec.color && !Array.isArray(spec.color) ? { color: { ...spec.color, range: theme.colorScheme!.default as string[] } } : {}) }
     }
     const sync = () => {
@@ -130,6 +140,7 @@ export function EvenformChart({ spec, label, description, className, palette = "
         } catch { fail() }
       })
     }
+    syncRef.current = sync
     reducedMotion.addEventListener("change", sync)
     const resize = new ResizeObserver(sync)
     resize.observe(host)
@@ -150,13 +161,14 @@ export function EvenformChart({ spec, label, description, className, palette = "
     }).catch(fail)
     return () => {
       disposed = true
+      syncRef.current = null
       reducedMotion.removeEventListener("change", sync)
       resize.disconnect()
       preferences.disconnect()
       cancelAnimationFrame(frame)
       chart?.release()
     }
-  }, [spec, attempt, palette])
+  }, [attempt, palette])
 
   return <div className={cn("evenform-chart", className)}>
     <div ref={container} className="evenform-chart-canvas" role="img" aria-label={`${label}. ${description}`} aria-busy={status === "loading"} />
