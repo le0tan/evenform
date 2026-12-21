@@ -1,11 +1,8 @@
 import { type ComponentProps, type CSSProperties, type ReactNode } from "react"
-import { type StatusTone } from "@/components/ui/status-dot"
+import { dataColor, seriesColor, type DataColor } from "@/lib/data-color"
 import { cn } from "@/lib/utils"
 
-type ProportionColor =
-  | StatusTone
-  | "series-1" | "series-2" | "series-3" | "series-4"
-  | "series-5" | "series-6" | "series-7" | "series-8"
+type ProportionColor = DataColor
 
 type ProportionSegment = {
   value: string
@@ -30,23 +27,6 @@ type ProportionBarProps = Omit<ComponentProps<"div">, "children" | "onChange"> &
   formatCount?: (count: number, total: number) => ReactNode
 }
 
-const colorVar: Record<ProportionColor, string> = {
-  success: "var(--ds-success)",
-  info: "var(--ds-info)",
-  warning: "var(--ds-warning)",
-  destructive: "var(--destructive)",
-  neutral: "var(--ds-neutral-mark)",
-  "neutral-subtle": "var(--ds-neutral-mark-subtle)",
-  "series-1": "var(--ds-chart-series-1)",
-  "series-2": "var(--ds-chart-series-2)",
-  "series-3": "var(--ds-chart-series-3)",
-  "series-4": "var(--ds-chart-series-4)",
-  "series-5": "var(--ds-chart-series-5)",
-  "series-6": "var(--ds-chart-series-6)",
-  "series-7": "var(--ds-chart-series-7)",
-  "series-8": "var(--ds-chart-series-8)",
-}
-
 const percent = (count: number, total: number) => (total > 0 ? Math.round((count / total) * 100) : 0)
 
 /**
@@ -67,7 +47,7 @@ function ProportionBar({
   const sum = total ?? segments.reduce((value, segment) => value + Math.max(0, segment.count), 0)
   const colored = segments.map((segment, index) => ({
     ...segment,
-    css: colorVar[segment.color ?? (`series-${(index % 8) + 1}` as ProportionColor)],
+    css: dataColor(segment.color ?? seriesColor(index)),
   }))
   const toggle = (value: string) => onSelectedChange?.(selected === value ? null : value)
   const summary = `${label}: ${segments.map((segment) => `${segment.label} ${segment.count}`).join(", ")}`

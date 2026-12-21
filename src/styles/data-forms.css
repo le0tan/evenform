@@ -157,6 +157,11 @@
     padding-inline: var(--ds-space-1);
     margin-inline: calc(-1 * var(--ds-space-1));
   }
+  /* Column meta.align: the sort button follows its column, so a sorted numeric
+     header lines up with the numbers below it. */
+  .evenform-data-table th[data-align="end"] .evenform-data-table-sort {
+    flex-direction: row-reverse;
+  }
   .evenform-data-table-checkbox {
     display: block;
     width: 16px;

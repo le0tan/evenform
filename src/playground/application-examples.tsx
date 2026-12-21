@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { Legend } from "@/components/patterns/legend"
 import { ArrowLeft, Download, Send } from "lucide-react"
 import { PageHeader, LabeledField } from "@/components/patterns/layouts"
 import { Stat, StatGroup } from "@/components/patterns/stat"
@@ -167,16 +168,11 @@ export function DataDashboard() {
             label="Daily visitors by acquisition channel"
             description="Line chart comparing organic search, direct traffic and referrals. Exact daily values are available in the source table below."
           />
-          <ul className="application-chart-legend" aria-label="Chart channels">
-            {channels.map((channel, index) => (
-              <li key={channel}>
-                <span
-                  style={{ background: `var(--ds-chart-series-${index + 1})` }}
-                />
-                {channel}
-              </li>
-            ))}
-          </ul>
+          <Legend
+            label="Chart channels"
+            className="application-chart-legend"
+            items={channels.map((channel) => ({ value: channel, label: channel, marker: "line" }))}
+          />
           <Button
             variant="ghost"
             size="sm"

@@ -19,14 +19,12 @@
   .analytics-chart-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--ds-panel-gap); }
   .analytics-chart-meta { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-2); }
   .analytics-chart-meta > span { color: var(--muted-foreground); font-size: var(--ds-text-caption); }
-  .chart-legend { display: flex; flex-wrap: wrap; gap: var(--ds-space-4); margin-bottom: var(--ds-space-3); color: var(--muted-foreground); font-size: var(--ds-text-caption); }
-  .chart-legend > span { display: inline-flex; align-items: center; gap: var(--ds-space-2); }
+  .chart-legend { margin-bottom: var(--ds-space-3); }
+  .analytics-chart-meta > .chart-legend { margin-bottom: 0; }
   [data-series='1'] { --_series: var(--ds-chart-series-1); }
   [data-series='2'] { --_series: var(--ds-chart-series-2); }
   [data-series='3'] { --_series: var(--ds-chart-series-3); }
-  .legend-line { width: 18px; height: 0; border-top: 2px solid var(--_series); }
-  .legend-line[data-dashed] { border-top-style: dashed; }
-  .legend-square, .analytics-device-list i { width: 8px; height: 8px; border-radius: 2px; background: var(--_series); flex-shrink: 0; }
+  .analytics-device-list i { width: 8px; height: 8px; border-radius: 2px; background: var(--_series); flex-shrink: 0; }
   .analytics-trend-chart { --ds-chart-height: 288px; }
   .analytics-device-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
   .analytics-donut { position: relative; }
@@ -94,9 +92,6 @@
   .gallery-example-link:hover { color: var(--foreground); }
   .gallery-sequential-key { display: flex; align-items: center; gap: var(--ds-space-2); color: var(--muted-foreground); font-size: var(--ds-text-caption); }
   .gallery-sequential-key i { width: 100px; height: 8px; border-radius: 2px; background: linear-gradient(to right, var(--ds-chart-sequential-1), var(--ds-chart-sequential-3), var(--ds-chart-sequential-5)); }
-  .gallery-total { --_series: var(--ds-chart-change-total); }
-  .gallery-increase { --_series: var(--ds-chart-change-increase); }
-  .gallery-decrease { --_series: var(--ds-chart-change-decrease); }
   .gallery-disclaimer { font-size: var(--ds-text-caption); color: var(--muted-foreground); }
   @container evenform-charts (max-width: 45rem) {
     .gallery-examples, .analytics-chart-grid { grid-template-columns: minmax(0, 1fr); }

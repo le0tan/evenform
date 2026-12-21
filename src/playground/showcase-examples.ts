@@ -107,6 +107,7 @@ export const showcaseExamples: Record<string, readonly ShowcaseExample[]> = {
     example("status-dot", "Status dot"),
     example("list-row", "List row"),
     example("proportion-bar", "Proportion bar"),
+    example("legend", "Legend"),
     example("facet-list", "Facet list"),
     example("json-tree", "JSON tree"),
     example("markdown-prose", "Markdown in Prose"),

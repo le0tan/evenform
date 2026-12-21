@@ -54,8 +54,16 @@ import { Button } from "@/components/ui/button"
 import { PaginationBar, type PaginationBarProps } from "@/components/ui/pagination-bar"
 import { cn } from "@/lib/utils"
 
+/** Column meta read by DataTable. Other keys stay available to the product. */
+type DataTableColumnMeta = {
+  /** Aligns the header (including its sort button) and cells, e.g. "end" for numbers. */
+  align?: "start" | "center" | "end"
+  [key: string]: unknown
+}
+
 // Stable v9 registry: consumers retain controlled state and manual row-model options.
 const dataTableFeatures = tableFeatures({
+  columnMeta: {} as DataTableColumnMeta,
   columnFilteringFeature,
   globalFilteringFeature,
   columnVisibilityFeature,
@@ -169,11 +177,13 @@ function DataTable<TData extends RowData>({
                   .filter((leaf) => !leaf.subHeaders.length)
                 const first = leaves[0]?.column
                 const last = leaves.at(-1)?.column
+                const align = columnAlign(header.subHeaders.length ? undefined : header.column)
                 return (
                   <TableHead
                     key={`${position}-${header.id}`}
-                    className="evenform-data-table-head"
+                    className={cn("evenform-data-table-head", alignClass[align ?? "start"])}
                     data-pinned={position || undefined}
+                    data-align={align}
                     style={
                       position && first && last
                         ? {
@@ -232,7 +242,9 @@ function DataTable<TData extends RowData>({
               {row.getVisibleCells().map((cell) => (
                 <TableCell
                   key={cell.id}
+                  className={alignClass[columnAlign(cell.column) ?? "start"]}
                   data-pinned={cell.column.getIsPinned() || undefined}
+                  data-align={columnAlign(cell.column)}
                   style={getDataTablePinningStyle(cell.column)}
                 >
                   <table.FlexRender cell={cell} />
@@ -244,6 +256,17 @@ function DataTable<TData extends RowData>({
       </TableBody>
     </Table>
   )
+}
+
+// Utilities, so they replace TableHead's own text-left.
+const alignClass = { start: undefined, center: "text-center", end: "text-end" } as const
+
+/** Start is the table default, so only other alignments are written. */
+function columnAlign<TData extends RowData>(
+  column: Column<DataTableFeatures, TData> | undefined
+) {
+  const align = column?.columnDef.meta?.align
+  return align && align !== "start" ? align : undefined
 }
 
 /** Sticky offsets use the same resolved widths as the table's colgroup. */
@@ -487,6 +510,7 @@ export {
   DataTablePagination,
 }
 export type {
+  DataTableColumnMeta,
   DataTableFeatures,
   DataTableInstance,
   DataTableColumnDef,

@@ -27,22 +27,8 @@
     font-variant-numeric: tabular-nums;
   }
   .application-chart-legend {
-    display: flex;
-    flex-wrap: wrap;
     justify-content: center;
-    gap: var(--ds-space-4);
     margin-block: var(--ds-space-3);
-    font-size: var(--ds-text-caption);
-    color: var(--muted-foreground);
-  }
-  .application-chart-legend li {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--ds-space-2);
-  }
-  .application-chart-legend li span {
-    width: 16px;
-    height: 3px;
   }
   .application-source {
     max-height: 320px;

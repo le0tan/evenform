@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react"
 import { DownloadIcon, FileTextIcon, ImageIcon, RefreshCwIcon, ScrollTextIcon, Share2Icon } from "lucide-react"
 import { FacetList } from "@/components/patterns/facet-list"
+import { Legend } from "@/components/patterns/legend"
 import { PageSection } from "@/components/patterns/layouts"
 import { ListRow } from "@/components/patterns/list-row"
 import { ProportionBar, type ProportionSegment } from "@/components/patterns/proportion-bar"
@@ -38,6 +39,12 @@ const runs: Run[] = Array.from({ length: 87 }, (_, index) => ({
   channel: channels[index % 5 === 0 ? 2 : index % 2],
 }))
 
+const latencySeries = [
+  { value: "p50", label: "P50", latest: "84 ms" },
+  { value: "p90", label: "P90", latest: "212 ms" },
+  { value: "p99", label: "P99", latest: "640 ms" },
+]
+
 const payloadText = `{
   "request_id": 9007199254740993123,
   "model": { "name": "sol-mini", "reasoning": "low", "temperature": 0.2 },
@@ -58,6 +65,16 @@ export function ReviewAidsGallery() {
   const [regionFilter, setRegionFilter] = useState<string[]>([])
   const [channelFilter, setChannelFilter] = useState<string[]>([])
   const payload = useMemo(() => parseJsonDocument(payloadText), [])
+  // null shows every series. A press isolates one; a modified press adds or removes it.
+  const [shownSeries, setShownSeries] = useState<string[] | null>(null)
+  const pressSeries = (value: string, event: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean }) => {
+    const all = latencySeries.map((series) => series.value)
+    const shown = shownSeries ?? all
+    if (event.metaKey || event.ctrlKey || event.shiftKey) {
+      const next = shown.includes(value) ? shown.filter((item) => item !== value) : [...shown, value]
+      setShownSeries(next.length === 0 || next.length === all.length ? null : next)
+    } else setShownSeries(shown.length === 1 && shown[0] === value ? null : [value])
+  }
 
   const ended = runs.filter((run) => run.status !== "running" && run.status !== "queued")
   const matches = (run: Run, skip?: "region" | "channel" | "outcome") =>
@@ -171,6 +188,31 @@ export function ReviewAidsGallery() {
           selected={outcome}
           onSelectedChange={(value) => { setOutcome(value); setPage(1) }}
         />
+      </PageSection>
+
+      <PageSection id="example-legend" title="Legends">
+        <div className="gallery-grid">
+          <Legend
+            label="Service categories"
+            items={[
+              { value: "core", label: "Core service", color: "info" },
+              { value: "model", label: "Model", color: "series-3" },
+              { value: "queue", label: "Queue", color: "warning" },
+              { value: "external", label: "External data", color: "neutral" },
+            ]}
+          />
+          <Legend
+            label="Latency percentiles"
+            items={latencySeries.map((series) => ({
+              value: series.value,
+              label: series.label,
+              marker: "line",
+              detail: series.latest,
+              active: !shownSeries || shownSeries.includes(series.value),
+            }))}
+            onItemPress={pressSeries}
+          />
+        </div>
       </PageSection>
 
       <PageSection id="example-facet-list" title="Facets">

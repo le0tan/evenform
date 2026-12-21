@@ -310,3 +310,40 @@ Two products adopted before `evenform-catalog.md` existed and rebuilt modules
 that already shipped: a toast, an image zoom dialog, direct clipboard writes and
 segmented controls made of pressed Buttons. That is an adoption gap, addressed by
 re-exporting with the catalog rather than by new APIs.
+
+## Patched adopted files and repeated legends
+
+After the four-consumer comparison, the most active product (a batch review and
+operations-metrics app) kept shipping on its pre-comparison pin. It was the first
+consumer to patch adopted files, which breaks `adopt-source --check` and would be
+lost on the next `--overwrite`. Every patch was a library defect, so all three are
+now upstream:
+
+| Patched in the product | Upstream | Boundary |
+| --- | --- | --- |
+| A tooltip pinned with `lockAfterClick` vanished, or kept the previous values, after every in-place `updateSpecSync` (each poll): VChart keeps the lock but not the tooltip it showed. | EvenformChart records the pinned dimension and shows it again after each update; a second click releases it. | Opt-in through the spec; the chart never pins on its own. |
+| Hovering a second chart hid the first chart's pinned tooltip. | The chart runtime turns off VChart's `uniqueTooltip`. | Unpinned tooltips still hide on pointer-out. |
+| Selected text in Tooltip was invisible on its inverted surface. | Tooltip sets inverted selection colours. | — |
+
+Two further gaps needed workarounds rather than patches:
+
+| Worked around in the product | Upstream | Boundary |
+| --- | --- | --- |
+| Linking a cursor across charts on one timeline found VChart instances through `VChart.InstanceManager`, a `.evenform-chart-canvas` selector and a MutationObserver on `aria-busy`. | `onChart` hands over the instance after the first render and `null` before release. | Linked timelines themselves stay in the product (one consumer). |
+| Right-aligned numeric DataTable columns needed `nth-child` rules and an override of the internal sort-button class, because TableHead's `text-left` utility wins over component CSS. | Column `meta.align` aligns header, sort button and cells. | Number formatting stays in the product. |
+
+Hand-made colour keys appeared in three products (service categories over a
+pipeline diagram, tag states and deployment roles in the trajectory site,
+interactive metric legends) and three times in this repository's own Showcase.
+`Legend` covers swatch or line markers, an optional muted detail, and toggle
+entries whose press event carries modifier keys. The status and series colour
+map ProportionBar already used moved to `lib/data-color` and is shared. Grafana-
+style isolate/add rules, mean/peak legend tables and filtering the spec remain
+product code.
+
+The same product had added two more hand-written paginations and kept local
+URL, JSON and outcome-bar components that `PaginationBar`, `Identifier`,
+`JsonTree` and `ProportionBar` now cover. That is an adoption gap, closed by
+upgrading its pin, not by new APIs. Still kept in products: sort headers for
+plain Tables (one product, seven views), a select trigger prefix label, polling
+controls and slider tick marks (one product each).

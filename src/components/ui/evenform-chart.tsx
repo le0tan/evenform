@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import type { ISpec, ITheme } from "@visactor/vchart"
+import type { ISpec, ITheme, IVChart } from "@visactor/vchart"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { prefersReducedMotion } from "@/lib/motion"
@@ -99,11 +99,20 @@ export type EvenformChartProps = {
   loadingLabel?: string
   errorLabel?: string
   retryLabel?: string
+  /**
+   * Receives the VChart instance after its first render, and null just before
+   * it is released (unmount, retry or palette change). Use it to listen to chart
+   * events or coordinate several charts; keep `spec` the source of what is drawn.
+   */
+  onChart?: (chart: IVChart | null) => void
 }
 
+type TooltipSpec = { tooltip?: { lockAfterClick?: boolean } }
+
 /** VChart owns rendering and pointer interactions; React owns its lifecycle.
- * The caller owns data, legends, filters, and an accessible table alternative. */
-export function EvenformChart({ spec, label, description, className, palette = "categorical", loadingLabel = "Loading chart…", errorLabel = "Unable to render this chart.", retryLabel = "Try again" }: EvenformChartProps) {
+ * The caller owns data, legends, filters, and an accessible table alternative.
+ * A spec with `tooltip.lockAfterClick` keeps its pinned step across updates. */
+export function EvenformChart({ spec, label, description, className, palette = "categorical", loadingLabel = "Loading chart…", errorLabel = "Unable to render this chart.", retryLabel = "Try again", onChart }: EvenformChartProps) {
   const container = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
   const [attempt, setAttempt] = useState(0)
@@ -111,6 +120,8 @@ export function EvenformChart({ spec, label, description, className, palette = "
   // releasing and recreating the canvas, which would flash the loading state.
   const specRef = useRef(spec)
   const syncRef = useRef<(() => void) | null>(null)
+  const onChartRef = useRef(onChart)
+  useEffect(() => { onChartRef.current = onChart })
 
   useEffect(() => {
     specRef.current = spec
@@ -125,6 +136,17 @@ export function EvenformChart({ spec, label, description, className, palette = "
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     const root = document.documentElement
     const fail = () => { if (!disposed) setStatus("error") }
+    // VChart keeps a click lock across updateSpec but not the tooltip it showed
+    // (it disappears or keeps old values), so the pinned step is shown again.
+    let pinned: string | number | null = null
+    let restoring = false
+    const lockable = () => Boolean((specRef.current as TooltipSpec).tooltip?.lockAfterClick)
+    const restorePin = () => {
+      if (!chart || pinned == null) return
+      if (!lockable()) { pinned = null; return }
+      restoring = true
+      try { chart.setDimensionIndex(pinned, { tooltip: true, crosshair: true }) } finally { restoring = false }
+    }
     const themedSpec = () => {
       const theme = readTheme(host, palette)
       const spec = specRef.current
@@ -137,6 +159,7 @@ export function EvenformChart({ spec, label, description, className, palette = "
         try {
           chart.updateSpecSync(themedSpec())
           chart.resize(host.clientWidth, host.clientHeight)
+          restorePin()
         } catch { fail() }
       })
     }
@@ -155,8 +178,15 @@ export function EvenformChart({ spec, label, description, className, palette = "
       if (disposed) return
       try {
         chart = new VChart(themedSpec(), { dom: host, autoFit: true, onError: fail })
+        // Each click on the plot toggles the lock, as VChart's lockAfterClick does.
+        chart.on("dimensionClick", (params) => {
+          if (restoring || !lockable()) return
+          const value = (params as { dimensionInfo?: Array<{ value?: string | number }> }).dimensionInfo?.[0]?.value
+          pinned = pinned == null && value != null ? value : null
+        })
         chart.renderSync()
         setStatus("ready")
+        onChartRef.current?.(chart)
       } catch { fail() }
     }).catch(fail)
     return () => {
@@ -166,6 +196,7 @@ export function EvenformChart({ spec, label, description, className, palette = "
       resize.disconnect()
       preferences.disconnect()
       cancelAnimationFrame(frame)
+      if (chart) onChartRef.current?.(null)
       chart?.release()
     }
   }, [attempt, palette])
