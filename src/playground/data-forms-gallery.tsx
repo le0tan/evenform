@@ -78,6 +78,7 @@ type RecordItem = {
   name: string
   owner: string
   status: string
+  openIssues: number
   updated: string
 }
 const records: RecordItem[] = [
@@ -86,6 +87,7 @@ const records: RecordItem[] = [
     name: "Component library",
     owner: "Ada Chen",
     status: "Active",
+    openIssues: 12,
     updated: "2026-10-20",
   },
   {
@@ -93,6 +95,7 @@ const records: RecordItem[] = [
     name: "Workspace settings",
     owner: "Jules Park",
     status: "In review",
+    openIssues: 3,
     updated: "2026-10-19",
   },
   {
@@ -100,6 +103,7 @@ const records: RecordItem[] = [
     name: "Account onboarding",
     owner: "Sam Lee",
     status: "Active",
+    openIssues: 148,
     updated: "2026-10-17",
   },
   {
@@ -107,6 +111,7 @@ const records: RecordItem[] = [
     name: "Usage reports",
     owner: "Ada Chen",
     status: "Paused",
+    openIssues: 0,
     updated: "2026-10-16",
   },
   {
@@ -114,6 +119,7 @@ const records: RecordItem[] = [
     name: "Notification center",
     owner: "Maya Tan",
     status: "In review",
+    openIssues: 27,
     updated: "2026-10-15",
   },
   {
@@ -121,6 +127,7 @@ const records: RecordItem[] = [
     name: "Audit history",
     owner: "Jules Park",
     status: "Active",
+    openIssues: 9,
     updated: "2026-10-14",
   },
   {
@@ -128,6 +135,7 @@ const records: RecordItem[] = [
     name: "Team permissions",
     owner: "Maya Tan",
     status: "Paused",
+    openIssues: 41,
     updated: "2026-10-13",
   },
   {
@@ -135,6 +143,7 @@ const records: RecordItem[] = [
     name: "Search experience",
     owner: "Sam Lee",
     status: "Active",
+    openIssues: 6,
     updated: "2026-10-12",
   },
 ]
@@ -181,6 +190,16 @@ const columns: DataTableColumnDef<RecordItem>[] = [
     header: "Status",
     filterFn: "equalsString",
     cell: ({ row }) => <Badge variant="secondary">{row.original.status}</Badge>,
+  },
+  {
+    accessorKey: "openIssues",
+    meta: { align: "end" },
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column}>Open issues</DataTableColumnHeader>
+    ),
+    cell: ({ row }) => (
+      <span className="tabular-nums">{row.original.openIssues}</span>
+    ),
   },
   {
     accessorKey: "updated",

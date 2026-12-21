@@ -30,4 +30,7 @@ VChart.useRegisters([
   registerCartesianBandAxis, registerCartesianLinearAxis,
   registerCartesianCrossHair, registerTooltip, registerDomTooltipHandler,
 ])
+// A tooltip pinned with lockAfterClick must survive hovering another chart.
+// Unpinned tooltips still hide on pointer-out, so only pinned ones stay together.
+VChart.globalConfig.uniqueTooltip = false
 export default VChart

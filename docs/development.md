@@ -165,6 +165,12 @@ composition tests use synthetic records; contrast tests measure selected actual
 CSS pairs. Their evidence does not establish backend, SSO, every chart family,
 every custom theme or a complete accessibility audit.
 
+`verify:consumer-promotions` (same server and variables) covers behaviour promoted
+from consumer patches: a `lockAfterClick` tooltip keeps current values across
+in-place updates and survives hovering a second chart, `onChart` lifecycle,
+DataTable `meta.align` reaching the sort label, and Legend toggles with modifier
+keys. Its fixture is written to ignored `evidence/consumer-promotions/`.
+
 `verify:operations` covers desktop/mobile × Light/Dark × Compact/Comfortable
 (eight cases): real pointer selection of the minimum-width tiny contribution,
 keyboard/list/inspector synchronization, selected computed styles, context-trigger

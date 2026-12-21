@@ -1,5 +1,5 @@
 /* Review and inspection aids: pagination bar, identifiers, JSON tree, status dots,
-   list rows, facet lists and proportion bars. */
+   list rows, facet lists, proportion bars and legends. */
 @layer components {
   /* PaginationBar */
   .evenform-pagination-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-control-gap) var(--ds-toolbar-gap); min-width: 0; font-size: var(--ds-text-label); font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
@@ -106,4 +106,20 @@
   .evenform-proportion-bar-swatch { width: 0.625rem; height: 0.625rem; flex-shrink: 0; border-radius: 2px; background: var(--_segment-color); }
   .evenform-proportion-bar-count { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
   .evenform-proportion-bar-legend button[aria-pressed="true"] .evenform-proportion-bar-count { color: var(--ds-accent-muted-foreground); }
+
+  /* Legend: keys for colours drawn elsewhere. Pressed entries are shown series;
+     a hidden entry dims but keeps its colour. */
+  .evenform-legend { display: flex; flex-wrap: wrap; gap: var(--ds-space-1) var(--ds-space-3); margin: 0; padding: 0; list-style: none; color: var(--muted-foreground); font-size: var(--ds-text-caption); }
+  .evenform-legend > li { display: flex; min-width: 0; }
+  .evenform-legend > li > :is(button, span) { display: inline-flex; align-items: center; gap: calc(var(--ds-space-1) * 1.5); min-width: 0; color: inherit; font: inherit; }
+  .evenform-legend button { margin: -2px calc(-1 * var(--ds-space-1)); padding: 2px var(--ds-space-1); border: 0; border-radius: var(--ds-radius-control); background: none; text-align: start; cursor: pointer; transition: background-color var(--ds-duration-fast) var(--ds-ease-out), opacity var(--ds-duration-fast) var(--ds-ease-out); }
+  .evenform-legend button:hover { background: var(--muted); color: var(--foreground); }
+  .evenform-legend button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  .evenform-legend > li[data-inactive] > button { opacity: .45; }
+  .evenform-legend-marker { flex-shrink: 0; width: var(--ds-legend-marker-size, 0.5rem); height: var(--ds-legend-marker-size, 0.5rem); border-radius: 2px; background: var(--_legend-color); }
+  .evenform-legend-marker:is([data-marker="line"], [data-marker="dashed"]) { width: var(--ds-legend-line-length, 1rem); height: 0; border-radius: 0; border-top: 2px solid var(--_legend-color); background: none; }
+  .evenform-legend-marker[data-marker="dashed"] { border-top-style: dashed; }
+  .evenform-legend-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .evenform-legend-detail { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .evenform-legend button:hover .evenform-legend-detail { color: inherit; }
 }

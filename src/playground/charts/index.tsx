@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react"
+import { Legend } from "@/components/patterns/legend"
 import { ArrowDownRight, ArrowUpRight, CalendarDays, Check, Download } from "lucide-react"
 import { PageHeader } from "@/components/patterns/layouts"
 import { Button } from "@/components/ui/button"
@@ -15,8 +16,8 @@ import { channelSpec, deviceSpec, funnelSpec, trendSpec } from "./chart-specs"
 import { AdvancedGallery } from "./advanced-gallery"
 import "./analytics.css"
 
-function Legend({ labels, dashed = false }: { labels: string[]; dashed?: boolean }) {
-  return <div className="chart-legend">{labels.map((label, index) => <span key={label}><i className={dashed ? "legend-line" : "legend-square"} data-series={index + 1} data-dashed={dashed && index === 1 || undefined} />{label}</span>)}</div>
+function PeriodLegend({ lines = false }: { lines?: boolean }) {
+  return <Legend label="Periods" className="chart-legend" items={[{ value: "current", label: "Current period", marker: lines ? "line" : "square" }, { value: "previous", label: "Previous period", marker: lines ? "dashed" : "square" }]} />
 }
 function ChartPanel({ title, type, children, actions, className = "" }: { title: string; type: string; children: ReactNode; actions?: ReactNode; className?: string }) {
   return <Card id={`example-chart-${type.toLowerCase().replaceAll(" ", "-")}`} className={`analytics-panel ${className}`}><CardHeader className={actions ? "max-sm:flex max-sm:flex-col max-sm:items-stretch" : undefined}><CardTitle><h2>{title}</h2></CardTitle><CardAction className={actions ? "max-sm:self-start" : undefined}>{actions ?? <Badge variant="outline" className="chart-type">{type}</Badge>}</CardAction></CardHeader><CardContent>{children}</CardContent></Card>
@@ -69,11 +70,11 @@ export function Charts() {
           return <div key={item.title}><dt>{item.title}</dt><dd className="analytics-metric-value">{item.format(item.value)}</dd><dd className="analytics-metric-change" data-positive={positive}>{positive ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}{positive ? "+" : ""}{change.toFixed(1)}%<span>vs. previous period</span></dd></div>
         })}</dl>
         <ChartPanel title="Traffic over time" type="Line" className="analytics-trend" actions={<div className="toolbar">{(["sessions", "signups"] as const).map((key) => <Button key={key} size="sm" variant={metric === key ? "secondary" : "ghost"} aria-pressed={metric === key} onClick={() => setMetric(key)}>{key === "sessions" ? "Sessions" : "Sign-ups"}</Button>)}</div>}>
-          <div className="analytics-chart-meta"><Legend labels={["Current period", "Previous period"]} dashed /><span>{metric === "sessions" ? "Sessions" : "Sign-ups"}</span></div>
+          <div className="analytics-chart-meta"><PeriodLegend lines /><span>{metric === "sessions" ? "Sessions" : "Sign-ups"}</span></div>
           <EvenformChart spec={trend} label={`${metric === "sessions" ? "Sessions" : "Sign-ups"} over time`} description={`Daily current and previous period comparison for ${range}. Exact values are available in Source data.`} className="analytics-trend-chart" />
         </ChartPanel>
         <div className="analytics-chart-grid">
-          <ChartPanel title="Acquisition channels" type="Bar"><Legend labels={["Current period", "Previous period"]} /><EvenformChart spec={channels} label="Sessions by acquisition channel" description={`Organic search, Direct, Referral, and Social. ${number.format(data.now.sessions)} total sessions. Exact values are available in Source data.`} /></ChartPanel>
+          <ChartPanel title="Acquisition channels" type="Bar"><PeriodLegend /><EvenformChart spec={channels} label="Sessions by acquisition channel" description={`Organic search, Direct, Referral, and Social. ${number.format(data.now.sessions)} total sessions. Exact values are available in Source data.`} /></ChartPanel>
           <ChartPanel title="Device breakdown" type="Donut"><div className="analytics-device-layout"><div className="analytics-donut"><EvenformChart spec={device} label="Sessions by device" description={data.deviceData.map((row) => `${row.device}: ${number.format(row.sessions)}`).join(". ")} /><div className="analytics-donut-center" aria-hidden="true"><strong>{number.format(data.now.sessions)}</strong><span>sessions</span></div></div><ul className="analytics-device-list">{data.deviceData.map((row) => <li key={row.device}><span><i data-series={devices.indexOf(row.device) + 1} />{row.device}</span><strong>{(row.sessions / data.now.sessions * 100).toFixed(1)}%<small>{number.format(row.sessions)}</small></strong></li>)}</ul></div></ChartPanel>
         </div>
         <ChartPanel title="Conversion journey" type="Horizontal bar"><div className="analytics-funnel-layout"><EvenformChart spec={funnel} label="Conversion journey" description={data.funnel.map((row) => `${row.stage}: ${number.format(row.value)}`).join(". ")} /><dl className="analytics-funnel-stats">{data.funnel.map((row, index) => <div key={row.stage}><dt>{row.stage}</dt><dd>{number.format(row.value)}<span>{index === 0 ? "100% of sessions" : `${(row.value / data.funnel[index - 1].value * 100).toFixed(1)}% of previous step`}</span></dd></div>)}</dl></div></ChartPanel>

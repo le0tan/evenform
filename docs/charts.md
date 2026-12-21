@@ -50,11 +50,35 @@ function Sessions({ rows }: { rows: { date: string; value: number }[] }) {
 }
 ```
 
-`spec` 使用 VChart 原生配置；调用方负责数据、业务筛选、图例和表格。保持 spec 引用稳定，避免无关 React 更新重建实例。`EvenformChart` 提供加载提示、失败后重试、ResizeObserver、自定义主题更新和卸载释放；它不会模拟数据或引入示例业务状态。
+`spec` 使用 VChart 原生配置；调用方负责数据、业务筛选、图例和表格（HTML 图例可用 `Legend`）。保持 spec 引用稳定，避免无关 React 更新重建实例。`EvenformChart` 提供加载提示、失败后重试、ResizeObserver、自定义主题更新和卸载释放；它不会模拟数据或引入示例业务状态。
 
 组件读取并监听 `prefers-reduced-motion`；偏好减少动态效果时将 VChart `animation` 设为 `false`。无此偏好时仍使用调用方的 spec；按需运行包未注册的动画能力不会因此自动启用。
 
 Canvas 不提供逐点键盘阅读。必须提供可读的 `label` / `description`，并在业务层提供相应数据表；当前 Demo 的 **Data tables** 包含四张 Analytics 图的精确值，**Advanced charts** 的每张图下方提供 **View source data**。HTML 图例和摘要也保留文字标签，避免仅依赖颜色。
+
+### 钉住提示与读取实例
+
+spec 设置 `tooltip: { lockAfterClick: true }` 时，点击一个步长会钉住提示；EvenformChart 记录被钉住的维度值，数据更新、尺寸或主题变化后用新数据重新显示（否则 VChart 会让提示消失或停留在旧值），再次点击解除。按需运行包关闭了 VChart 的 `uniqueTooltip`，所以一个图表钉住的提示不会因为悬停另一个图表而消失；未钉住的提示仍在指针离开时隐藏。
+
+`onChart` 在首次渲染后收到 VChart 实例，在实例释放前（卸载、重试或调色板变化）收到 `null`。用它监听事件或协调多个图表，例如在同一时间轴的几张图之间同步一条光标；不要通过 `VChart.InstanceManager` 或 `.evenform-chart-canvas` 的 DOM 状态反查实例。绘制内容仍由 `spec` 决定，不要在实例上改数据。
+
+```tsx
+const [chart, setChart] = useState<IVChart | null>(null)
+useEffect(() => {
+  if (!chart) return
+  const hover = (params: unknown) => { /* move peer cursors */ }
+  chart.on("dimensionHover", hover)
+  return () => chart.off("dimensionHover", hover)
+}, [chart])
+
+<EvenformChart spec={spec} label="…" description="…" onChart={setChart} />
+```
+
+### 图例与时间序列约定
+
+HTML 图例用 `Legend`（`@/components/patterns/legend`）。颜色跟随实体而不是排名：同一个 Agent、模型池或分位数在每张图、隐藏其他系列后都保持同一系列色。可点击的图例传 `onItemPress`，由产品决定点击是单独显示还是增减，并据此过滤 spec 数据；隐藏项保持颜色、只变淡。
+
+缺失样本保持 `null`，不要画成 0；只有一个观测时显示数据点；稀疏的分位数用阶梯线并在无数据处断开。这些是数据整形约定，由调用方在 spec 中表达，不新增图表原语。
 
 ## 主题与参数
 

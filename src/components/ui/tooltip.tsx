@@ -59,7 +59,7 @@ function TooltipContent({
           data-slot="tooltip-content"
           className={(state) =>
             cn(
-              "z-(--ds-layer-overlay) inline-flex w-fit max-w-[min(20rem,var(--available-width))] wrap-anywhere origin-(--transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-(--ds-layer-overlay) **:data-[slot=kbd]:rounded-sm",
+              "z-(--ds-layer-overlay) inline-flex w-fit max-w-[min(20rem,var(--available-width))] wrap-anywhere origin-(--transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background selection:bg-background selection:text-foreground has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-(--ds-layer-overlay) **:data-[slot=kbd]:rounded-sm",
               typeof className === "function" ? className(state) : className
             )
           }
