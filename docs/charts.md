@@ -145,6 +145,11 @@ resize and root-theme changes. Explicit caller `animation: false` stays false.
 The test fixture instruments the runtime; no instance/debug API is added to the
 shared component.
 
+Opening a dialog, drawer or menu locks page scrolling with inline styles on
+`<html>` and `<body>`. The contract opens one and checks that no chart redraws,
+then that an inline token on the root still does. New data reuses the
+theme already read, since resolving its colors costs more than drawing.
+
 Bar coverage is bounded to a horizontal stacked bar with adjacent same-color
 segments and a subpixel contribution. It checks default zero separator,
 instance-local width, Light/Dark stroke conversion, unchanged data geometry,
