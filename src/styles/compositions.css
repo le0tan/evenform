@@ -8,13 +8,15 @@
   .ds-button-group { display: inline-flex; align-items: stretch; gap: 0; width: fit-content; isolation: isolate; }
   .ds-button-group > [data-ds-component='button'] { border-radius: 0; }
   .ds-button-group > [data-ds-component='button']:focus-visible { z-index: 1; }
-  .ds-button-group[data-orientation='horizontal'] > :first-child { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
-  .ds-button-group[data-orientation='horizontal'] > :last-child { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
-  .ds-button-group[data-orientation='horizontal'] > :not(:first-child) { margin-inline-start: calc(-1 * var(--ds-border-width)); }
+  /* An open popup puts bare focus-guard spans beside its trigger, so first and
+     last are counted without them. */
+  .ds-button-group[data-orientation='horizontal'] > :not(span:not([class])):not(:not(span:not([class])) ~ *) { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
+  .ds-button-group[data-orientation='horizontal'] > :not(span:not([class])):not(:has(~ :not(span:not([class])))) { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
+  .ds-button-group[data-orientation='horizontal'] > :not(span:not([class])) ~ :not(span:not([class])) { margin-inline-start: calc(-1 * var(--ds-border-width)); }
   .ds-button-group[data-orientation='vertical'] { flex-direction: column; }
-  .ds-button-group[data-orientation='vertical'] > :first-child { border-start-start-radius: var(--radius); border-start-end-radius: var(--radius); }
-  .ds-button-group[data-orientation='vertical'] > :last-child { border-end-start-radius: var(--radius); border-end-end-radius: var(--radius); }
-  .ds-button-group[data-orientation='vertical'] > :not(:first-child) { margin-block-start: calc(-1 * var(--ds-border-width)); }
+  .ds-button-group[data-orientation='vertical'] > :not(span:not([class])):not(:not(span:not([class])) ~ *) { border-start-start-radius: var(--radius); border-start-end-radius: var(--radius); }
+  .ds-button-group[data-orientation='vertical'] > :not(span:not([class])):not(:has(~ :not(span:not([class])))) { border-end-start-radius: var(--radius); border-end-end-radius: var(--radius); }
+  .ds-button-group[data-orientation='vertical'] > :not(span:not([class])) ~ :not(span:not([class])) { margin-block-start: calc(-1 * var(--ds-border-width)); }
   .ds-button-group-text { display: inline-flex; align-items: center; justify-content: center; min-height: var(--ds-control-height); padding-inline: var(--ds-control-padding-x); border: var(--ds-border-width) solid var(--input); background: var(--muted); font-size: var(--ds-text-label); }
   .ds-input-group { display: flex; align-items: center; gap: var(--ds-control-gap); min-height: var(--ds-input-control-height, var(--ds-input-height)); border: var(--ds-border-width) solid var(--input); border-radius: var(--radius); padding-inline: var(--ds-input-padding-x, var(--ds-control-padding-x)); }
   .ds-input-group:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }

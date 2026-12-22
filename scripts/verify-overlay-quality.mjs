@@ -53,10 +53,72 @@ function Fixture(){const [checked,setChecked]=useState(false);const [running,set
 </main></TooltipProvider></DirectionProvider>};createRoot(document.getElementById('root')).render(<Fixture/>);
 `)
 
+await writeFile(new URL("item-icons.html", output), '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="./item-icons.tsx"></script></body></html>')
+await writeFile(new URL("item-icons.tsx", output), `
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {Sun} from 'lucide-react';
+import '../../src/index.css';
+import {Accordion,AccordionItem,AccordionTrigger,AccordionContent} from '../../src/components/ui/accordion';
+import {Autocomplete,AutocompleteContent,AutocompleteInput,AutocompleteItem,AutocompleteList} from '../../src/components/ui/autocomplete';
+import {Button} from '../../src/components/ui/button';
+import {ButtonGroup} from '../../src/components/ui/button-group';
+import {Popover,PopoverContent,PopoverTrigger} from '../../src/components/ui/popover';
+import {Combobox,ComboboxContent,ComboboxInput,ComboboxItem,ComboboxList} from '../../src/components/ui/combobox';
+import {DropdownMenu,DropdownMenuCheckboxItem,DropdownMenuContent,DropdownMenuItem,DropdownMenuRadioGroup,DropdownMenuRadioItem,DropdownMenuSub,DropdownMenuSubContent,DropdownMenuSubTrigger,DropdownMenuTrigger} from '../../src/components/ui/dropdown-menu';
+const label = name => <><Sun/>{name}</>;
+createRoot(document.getElementById('root')).render(<main style={{padding:24,display:'grid',gap:24,maxWidth:320}}>
+<Accordion><AccordionItem value="one"><AccordionTrigger>{label('Accordion')}</AccordionTrigger><AccordionContent>Content</AccordionContent></AccordionItem></Accordion>
+<Combobox items={['Combobox']}><ComboboxInput aria-label="Combobox"/><ComboboxContent><ComboboxList>{item=><ComboboxItem key={item} value={item}>{label(item)}</ComboboxItem>}</ComboboxList></ComboboxContent></Combobox>
+<Autocomplete items={['Autocomplete']}><AutocompleteInput aria-label="Autocomplete"/><AutocompleteContent><AutocompleteList>{item=><AutocompleteItem key={item} value={item}>{label(item)}</AutocompleteItem>}</AutocompleteList></AutocompleteContent></Autocomplete>
+<DropdownMenu><DropdownMenuTrigger render={<Button/>}>Menu</DropdownMenuTrigger><DropdownMenuContent><DropdownMenuItem>{label('Plain')}</DropdownMenuItem><DropdownMenuCheckboxItem checked>{label('Checkbox')}</DropdownMenuCheckboxItem><DropdownMenuRadioGroup value="r"><DropdownMenuRadioItem value="r">{label('Radio')}</DropdownMenuRadioItem></DropdownMenuRadioGroup><DropdownMenuSub><DropdownMenuSubTrigger>{label('Submenu')}</DropdownMenuSubTrigger><DropdownMenuSubContent><DropdownMenuItem>Nested</DropdownMenuItem></DropdownMenuSubContent></DropdownMenuSub></DropdownMenuContent></DropdownMenu>
+{['horizontal','vertical'].map(orientation=><ButtonGroup key={orientation} orientation={orientation} data-testid={orientation}>{['First','Middle','Last'].map(name=><Popover key={name}><PopoverTrigger render={<Button variant="outline"/>}>{name}</PopoverTrigger><PopoverContent>Details</PopoverContent></Popover>)}</ButtonGroup>)}
+</main>);
+`)
+
 const report = { result: "fail", checks: [], errors: [] }
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined })
 const check = (name, condition) => { assert(condition, name); report.checks.push(name); console.log("PASS", name) }
 try {
+  {
+    const page = await browser.newPage({ viewport: { width: 480, height: 700 }, reducedMotion: "reduce" })
+    page.on("pageerror", error => report.errors.push(error.message))
+    await page.goto(`${origin}/evidence/overlay-quality/item-icons.html`)
+    const icon = name => page.locator("[data-slot]", { has: page.locator("svg.lucide-sun") }).filter({ hasText: name }).last().evaluate(item => {
+      const svg = item.querySelector("svg.lucide-sun"), text = [...svg.parentNode.childNodes].find(node => node.nodeType === 3), range = document.createRange()
+      range.selectNode(text)
+      const a = svg.getBoundingClientRect(), b = range.getBoundingClientRect()
+      return { size: a.width, offset: Math.abs(a.top + a.height / 2 - b.top - b.height / 2), beside: b.left >= a.right }
+    })
+    const beside = async name => { const at = await icon(name); check(`${name} item: 16px icon beside its label`, at.size === 16 && at.offset <= 1.5 && at.beside) }
+    await page.getByText("Accordion", { exact: true }).waitFor()
+    await beside("Accordion")
+    for (const name of ["Combobox", "Autocomplete"]) {
+      await page.getByRole("combobox", { name, exact: true }).fill(name.slice(0, 3))
+      await page.getByRole("option", { name }).waitFor()
+      await beside(name)
+      await page.keyboard.press("Escape")
+    }
+    await page.getByRole("button", { name: "Menu", exact: true }).click()
+    await page.getByRole("menuitem", { name: "Plain" }).waitFor()
+    for (const name of ["Plain", "Checkbox", "Radio", "Submenu"]) await beside(name)
+    await page.screenshot({ path: new URL("item-icons.png", output).pathname })
+    await page.keyboard.press("Escape")
+    for (const orientation of ["horizontal", "vertical"]) {
+      const group = page.getByTestId(orientation)
+      const shape = () => group.evaluate(element => [...element.querySelectorAll("button")].map(button => { const s = getComputedStyle(button), r = button.getBoundingClientRect(); return [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius, Math.round(r.left), Math.round(r.top)].join() }))
+      const closed = await shape()
+      for (const name of ["First", "Middle", "Last"]) {
+        await group.getByRole("button", { name }).click()
+        await page.getByText("Details", { exact: true }).waitFor()
+        const open = await shape()
+        check(`${orientation} group keeps its shape with ${name} open`, open.join("|") === closed.join("|"))
+        await page.keyboard.press("Escape")
+        await page.getByText("Details", { exact: true }).waitFor({ state: "hidden" })
+      }
+    }
+    await page.close()
+  }
   for (const dir of ["ltr", "rtl"]) for (const theme of ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width: 1100, height: 900 }, reducedMotion: theme === "dark" ? "reduce" : "no-preference" })
     const page = await context.newPage()

@@ -160,7 +160,7 @@ function ComboboxItem({
       }
       {...props}
     >
-      <span className="min-w-0 flex-1">{children}</span>
+      <span className="evenform-item-label">{children}</span>
       <ComboboxPrimitive.ItemIndicator className="evenform-menu-indicator">
         <CheckIcon aria-hidden="true" className="size-4" />
       </ComboboxPrimitive.ItemIndicator>

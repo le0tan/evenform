@@ -90,6 +90,18 @@
     outline: none;
     user-select: none;
   }
+  /* Items with a trailing check or chevron wrap their content. With an icon the
+     wrapper lays it out beside the label, as a plain menu item does. */
+  .evenform-item-label {
+    flex: 1;
+    min-width: 0;
+  }
+  .evenform-item-label:has(> svg) {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-control-gap);
+  }
+  .evenform-item-label > svg,
   .evenform-menu-item > svg {
     flex-shrink: 0;
     width: 16px;
