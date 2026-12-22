@@ -155,6 +155,8 @@ export const showcaseExamples: Record<string, readonly ShowcaseExample[]> = {
     example("split-layout", "Split layout", "inbox"),
     example("form-layout", "Form layout", "form"),
     example("dashboard-layout", "Dashboard & resizable regions", "adaptive"),
+    { ...example("scroll-row", "One-line rows", "narrow"), keywords: "toolbar overflow wrap scroll narrow mobile phone filter toggle group" },
+    { ...example("collapsible-sidebar", "Collapsible sidebar", "narrow"), keywords: "sidebar collapse icon rail drawer navigation mobile app shell" },
   ],
   "patterns/product": [
     example("rich-text-editor", "Rich text editor", "editor"),

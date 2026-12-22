@@ -2,7 +2,7 @@
 
 本页按任务查找当前源码中的通用控件、内容工具与布局组合。它是累计 API 目录，不按迁移批次或文件数量计数。组件路径为 `@/components/ui/<模块>`，Pattern 路径为 `@/components/patterns/<模块>`；没有总 barrel，直接从对应文件导入。完整 props 与导出类型以这些模块为准。
 
-新业务从 `src/starter/App.tsx` 开始。先按信息结构选择适用 Pattern，再组合控件；只有需要持久 Sidebar 时才使用 AppShell。设计与覆盖契约见 [DESIGN.md](../DESIGN.md)，迁移范围与取舍见 [reference-audit.md](reference-audit.md)，依赖职责和接入成本见 [dependencies.md](dependencies.md)。本页描述源码能力；当前构建与浏览器检查方法见 [development.md](development.md)。运行时应记录所测提交、场景与结果，不能从组件存在推断已通过运行验收。
+新业务从 `src/starter/App.tsx` 开始。先按信息结构选择适用 Pattern，再组合控件；选壳规则见[页面壳与导航](#页面壳与导航)。设计与覆盖契约见 [DESIGN.md](../DESIGN.md)，迁移范围与取舍见 [reference-audit.md](reference-audit.md)，依赖职责和接入成本见 [dependencies.md](dependencies.md)。本页描述源码能力；当前构建与浏览器检查方法见 [development.md](development.md)。运行时应记录所测提交、场景与结果，不能从组件存在推断已通过运行验收。
 
 ## 导入、状态和样式契约
 
@@ -28,7 +28,7 @@
 | 单选 `radio-group` | 泛型 RadioGroup、RadioGroupItem | 保留 value、name、disabled 与键盘单选 |
 | 数字 `number-field` | NumberField/Group/Input/Increment/Decrement/ScrubArea | Base UI 数字解析、格式、步长、上下界和键盘操作 |
 | 连续/范围值 `slider` | Slider；SliderRoot/Control/Track/Range/Thumb/Label/Value | number 或 readonly number[] 决定 thumb 数；getAriaLabel 为每个 thumb 命名；自定义结构用 parts |
-| 按下状态 `toggle`、`toggle-group` | Toggle；泛型 ToggleGroup、ToggleGroupItem | pressed 与分组单/多选、roving focus；与表单 RadioGroup 分别使用 |
+| 按下状态 `toggle`、`toggle-group` | Toggle；泛型 ToggleGroup、ToggleGroupItem | pressed 与分组单/多选、roving focus；与表单 RadioGroup 分别使用。横向 ToggleGroup 保持一行，放不下时横向滚动；必须全部可见时加 `className="flex-wrap overflow-visible"` |
 | 已知选项 `select` / `option-select` | Select/Trigger/Value/Content/Item、Group/Label/Separator/滚动部件；OptionSelect/options/triggerProps/contentProps | Base UI 泛型选择与浮层定位；默认从触发器下方按起始边展开，弹层有独立内边距；可显式传 alignItemWithTrigger=true 恢复选项与触发器对齐；搜索型任务用 Combobox |
 | 搜索选择 `combobox` | Combobox/InputGroup/Input/Trigger/Content/List/Item/Empty；Value/Chips/Chip/ChipRemove/Clear；Collection/Group/Label/GroupLabel；useComboboxFilter | 泛型、multiple、过滤、表单与 render props；chips 从 Value 当前值渲染；异步源和错误归应用 |
 | 自由标签 `input-tag` | InputTag/value/onValueChange；inputValue/defaultInputValue/onInputValueChange；delimiters/normalize/validate/maxTags/allowDuplicates/onReject；InputTagProps/InputTagRejection | 任意文本建值，Enter/分隔符/粘贴提交，独立移除按钮与键盘标签导航；value 必须受控，draft 可控；name 每个已提交值输出 hidden input；原生 disabled/readOnly/ref 指向输入；提供外部 label |
@@ -70,7 +70,7 @@ Select 的触发器限制在可用容器内，长纯文本选中值单行省略�
 | 模块 | 主要导出与配置 | 责任边界 |
 | --- | --- | --- |
 | `tabs` | Tabs/List/Trigger/Content | `TabsList size="control"` 用于混合控件工具栏，水平外框跟随 control height（触摸目标可撑高）；默认导航尺寸不变。Base UI value、orientation 与按需 keepMounted；四个包装保留字符串或原始 primitive state 回调形式的 className，并与 Evenform 默认类合并；挂载保留不等于持久化 |
-| `sidebar` | SidebarProvider/useSidebar；Sidebar/Header/Content/Footer/Group/Menu 等部件、Trigger/Rail/Inset；mobileFinalFocus/onMobileOpenChangeComplete | 桌面导航与移动 Sheet、side/variant/collapsible；mobileFinalFocus 与 onMobileOpenChangeComplete 透传移动浮层的焦点和关闭生命周期，路由与示例定位仍由应用负责；SidebarInset 是 main，已有 shell 中避免重复 main；Provider 不注册全局快捷键，应用自行处理并避开编辑焦点 |
+| `sidebar` | **可折叠侧栏（主导航默认选择）**：SidebarProvider/persistKey/useSidebar；Sidebar/collapsible/closeOnNavigate/Header/Content/Footer/Group/Menu 等部件、Trigger/Rail/Inset；mobileFinalFocus/onMobileOpenChangeComplete | `collapsible="icon"` 收成图标栏，`offcanvas` 整体收起；手机上自动变成抽屉，点链接后自动关闭（按钮不关，导航按钮自行调用 `setOpenMobile(false)`）；桌面折叠状态存入 cookie，优先于 `defaultOpen`，多个 Provider 用不同 `persistKey`，`false` 关闭。每个 SidebarMenuButton 传 `tooltip`，图标栏才有名称提示；mobileFinalFocus 与 onMobileOpenChangeComplete 透传移动浮层的焦点和关闭生命周期，路由与示例定位仍由应用负责；SidebarInset 是 main，已有 shell 中避免重复 main；Provider 不注册全局快捷键，应用自行处理并避开编辑焦点 |
 | `breadcrumb` | Breadcrumb/List/Item/Link/Page/Separator/Ellipsis；BreadcrumbPath/items | 原生路径链接，最后项 aria-current=page；路由由应用提供 |
 | `pagination` | Pagination/Content/Item/Link/Ellipsis；PaginationControls/page/pageCount/onPageChange/disabled | Controls 从 1 开始；URL 分页用链接 parts；数据与页数归应用 |
 | `pagination-bar` | PaginationBar/page/pageSize/total/pageCount/hasNextPage/onPageChange/onPageSizeChange/pageSizes；formatRange/formatPage/formatPageSize 与各 label | 范围摘要 + 每页条数 + 上/下一页，不依赖表格引擎；page 从 1 开始，pageSize 可为 Infinity；total 未知时不显示范围，用 hasNextPage 表达游标分页；数据切片、URL 状态归应用。DataTablePagination 是绑定 TanStack 实例的同一组件 |
@@ -138,7 +138,7 @@ DataTable 的 columns/data 引用应稳定；跨服务端分页选择时传 getR
 | --- | --- | --- |
 | `app-shell`、`layouts` | AppShell/sidebar/header/aside（`patterns/app-shell`）；PageHeader、PageSection | AppShell 单独成文件，含 SidebarProvider、Skip link（`skipLinkLabel`）和 main，页面级 Pattern 不再连带 Sidebar；PageHeader 生成 h1，命名 Section 生成 h2；避免嵌套 shell/main |
 | `header-layout` | HeaderShell/variant/header/secondaryNavigation/footer/mainId/contentAs/contentClassName/headerClassName/footerClassName | 无持久 Sidebar 的壳；默认 main+Skip link，嵌入已有 main 时 contentAs=div；次级导航名称可配 |
-| `layouts` | SettingsLayout/SettingsGroup；Toolbar；LabeledField（旧名 FormField 已弃用）；DataListLayout | 设置导航、字段节奏与普通工具栏；DataListLayout 接收 toolbar/isEmpty/empty/footer，只排版和选择内容；请求状态归应用 |
+| `layouts` | SettingsLayout/SettingsGroup；Toolbar；LabeledField（旧名 FormField 已弃用）；DataListLayout | 设置导航、字段节奏与工具栏；Toolbar 保持一行，放不下时横向滚动并给出提示，裸 `.toolbar` class 仍会换行；DataListLayout 接收 toolbar/isEmpty/empty/footer，只排版和选择内容；请求状态归应用 |
 | `content-layout`、`page-navigation` | ContentLayout/navigation/aside；PageNavigation/items/activeId | 正文 article、可读宽度、支持栏；原生锚点，activeId 来自路由/observer；不生成第二个 main |
 | `detail-layout`、`description-list` | DetailLayout/header/aside/footer；DescriptionList/DescriptionItem | 单条记录详情；dl/dt/dd、columns=1/2、divided，按容器宽度换行；二维对照用 Table |
 | `split-layout` | SplitLayout/list/activePane/listLabel/detailLabel | 列表/详情双栏，窄容器仅显示 activePane；两栏保持挂载；选择、返回、路由和切换焦点归应用 |
@@ -146,7 +146,7 @@ DataTable 的 columns/data 引用应稳定；跨服务端分页选择时传 getR
 | `dashboard-layout` | DashboardLayout/Grid/Item | 局部 --ds-dashboard-columns / --ds-dashboard-span 配宽布局，窄容器按 DOM 顺序堆叠；不接管数据/拖动 |
 | `form-layout`、`form-section` | FormLayout/header/footer；FormLayoutSection/title/description；FormSection/title/description/columns/surface | FormLayout 是 form，Section 为 fieldset/legend；宽容器侧标签/两列；避免嵌套 form，保留原生 disabled；提交/验证归应用；`surface` 给独立面板卡片边界，legend 留在内边距内 |
 | `auth-layout` | AuthLayout/brand/aside/footer | 聚焦/分栏账号页面，不生成 main；应用提供 landmark、认证、会话和错误 |
-| `filter-bar`、`selection-bar` | FilterBar/search/filters/actions；FilterChip/removeLabel/onRemove；SelectionBar/selectedCount/onClear | 条件展示与批量操作，selectedCount<=0 不渲染；应用明确当前页/跨页/全部筛选结果范围 |
+| `filter-bar`、`selection-bar` | FilterBar/search/filters/actions；FilterChip/removeLabel/onRemove；SelectionBar/selectedCount/onClear | 条件展示与批量操作，selectedCount<=0 不渲染；FilterBar 窄容器中搜索独占一行，筛选横向滚动，已应用的 FilterChip 换行以便全部可见；应用明确当前页/跨页/全部筛选结果范围 |
 | `empty-state`、`result` | EmptyState/title/description/icon/actions/headingLevel；Result/status | 空内容与 success/error/forbidden/not-found 结果；产品提供准确文案/恢复动作，不自动重定向/重试 |
 | `status-message`、`banner` | StatusMessage/tone/title/icon/actions；Banner/tone/icon/actions/onDismiss | 局部反馈/页面公告，默认无 live role；按需显式 role=status/alert；Banner 移除由应用控制 |
 | `stat` | StatGroup/divided；Stat/label/value/change/help/actions | dl 展示数值；CSS `--ds-stat-group-columns` 配置分列、`--ds-stat-value-size` 配置数值字号；change.tone=beneficial/adverse/neutral；应用提供方向/比较周期和计算，不从正负号推断利好；`divided` 用行内分隔线代替间距，换行后每行首项不带分隔线 |
@@ -452,7 +452,27 @@ export function Schedule({ events, onOpenEvent }: {
 
 Showcase 的目录、表格、日期/层级/文件、媒体、产品 Patterns、工作流和设计工具示例都位于 `src/playground/`。示例通过共享组件配置生成，选中的项目、上传进度、消息、会话、套餐和事件等演示状态留在页面；不代表已经有生产后端。业务代码不应导入 Playground 或把它的延时、随机数据、模拟认证搬入共享组件。
 
-`src/starter/App.tsx` 保持应用入口和 Home 内容，不导入 Playground、Token 编辑器或图表演示。不同产品可组合 ContentLayout/HeaderShell/DetailLayout 等，不必复制一套设计系统，也不必将所有页面强套 AppShell。
+`src/starter/App.tsx` 保持应用入口和 Home 内容，不导入 Playground、Token 编辑器或图表演示。不同产品可组合 ContentLayout/HeaderShell/DetailLayout 等，不必复制一套设计系统；选壳规则见下节。
+
+## 页面壳与导航
+
+| 应用 | 用 | 手机上 |
+| --- | --- | --- |
+| 3 个以上页面，或入口还会增加 | `AppShell` + `Sidebar collapsible="icon"`，参照 `src/starter/App.tsx` | 自动变抽屉 |
+| 1–2 个页面，或单一任务 | `HeaderShell` | 顶栏只放身份、返回和当前任务的操作 |
+| 登录、阅读、全屏编辑 | `AuthLayout` / `ContentLayout` / 自定义 | 按任务 |
+
+主题、语言、账号等低频偏好放 Sidebar 底部，不占顶栏。顶栏在任何宽度都保持一行。
+
+## 一排放不下时
+
+`Toolbar`、横向 `ToggleGroup` 和 `FilterBar` 的筛选区共用 `hooks/use-scroll-row`，不需要配置：
+
+- 保持一行并横向滚动，不折行。
+- 触屏：把间距加大到末尾一项一定被切开（最多加 20px），避免边缘恰好落在两项之间，看起来像已经结束。
+- 鼠标：边缘出现箭头。箭头不进入 Tab 顺序；键盘聚焦会自动滚到该项。
+- 从 URL 或存储恢复的已选项，初次显示时会滚到可见处。
+- 其他 flex 容器可直接使用 `useScrollRow`，把 `ref`、`rowProps`、`before`、`after` 放在同一个元素上。
 
 当前源码已经覆盖日期网格/范围/分段输入、树与级联、双列表、文件选择/拖放、Toast 队列、命令面板、富文本、数据表排序过滤分页、同列表排序和事件日历等能力；这些不再列为未实现。以下事项仍有明确边界：
 

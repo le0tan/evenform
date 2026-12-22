@@ -1,0 +1,43 @@
+/* Touch sizing. A control looks --ds-touch-control-height tall and answers
+   within --ds-touch-target-min, so a finger gets room without the interface
+   swelling. List rows (menus, options, sidebar items) touch each other, so they
+   keep the full height in their own stylesheets. */
+@layer components {
+  @media (pointer: coarse) {
+    [data-ds-component='button']:not([data-ds-size$='xs']), [data-ds-component='input'], [data-slot='select-trigger'], [data-slot='tabs-trigger'] { min-height: var(--ds-touch-control-height); }
+    [data-slot='tabs-list']:not([data-size='control']) > [data-slot='tabs-trigger'] { min-height: max(var(--ds-tabs-trigger-height, var(--ds-control-height)), var(--ds-touch-control-height)); }
+    [data-ds-component='button'][data-ds-size^='icon']:not([data-ds-size$='xs']) { min-width: var(--ds-touch-control-height); }
+    [data-ds-component='button'][data-ds-size$='lg'] { min-height: calc(var(--ds-touch-control-height) + var(--ds-space-1)); }
+    [data-ds-component='button'][data-ds-size$='xs'] { min-height: 28px; }
+    [data-ds-component='button'][data-ds-size='icon-xs'] { min-width: 28px; }
+    [data-slot='select-item'], [data-slot='sidebar-menu-button'] { min-height: var(--ds-touch-target-min); }
+
+    /* Zero specificity: a control that is already positioned stays so. */
+    :where(
+      [data-ds-component='button'], [data-slot='select-trigger'], [data-slot='tabs-trigger'],
+      .evenform-toggle-item, .evenform-menu-bar-trigger, .evenform-editor-toolbar-button,
+      .evenform-toast-action, .evenform-toast-close, .evenform-date-trigger, .evenform-period-trigger, .evenform-period-clear,
+      .evenform-event-calendar-button, .evenform-input-tag-remove, .evenform-chip-remove, .ds-pagination-link
+    ) { position: relative; }
+    :is(
+      [data-ds-component='button'], [data-slot='select-trigger'], [data-slot='tabs-trigger'],
+      .evenform-toggle-item, .evenform-menu-bar-trigger, .evenform-editor-toolbar-button,
+      .evenform-toast-action, .evenform-toast-close, .evenform-date-trigger, .evenform-period-trigger, .evenform-period-clear,
+      .evenform-event-calendar-button, .evenform-input-tag-remove, .evenform-chip-remove, .ds-pagination-link
+    )::before {
+      position: absolute;
+      content: "";
+      inset-block: min(0px, calc((100% - var(--ds-touch-target-min)) / 2));
+      /* Reaches at most the middle of the gap, so neighbours never overlap. */
+      inset-inline: clamp(calc(-0.5 * var(--ds-touch-gap) - var(--ds-border-width)), calc((100% - var(--ds-touch-target-min)) / 2), 0px);
+    }
+    .ds-button-group > *::before { inset-inline: 0; }
+    .toolbar, .evenform-toggle-group, .evenform-editor-toolbar { gap: max(var(--ds-touch-gap), var(--ds-toolbar-gap)); }
+
+    /* The icon rail is narrower than two targets, so rows are spaced instead. */
+    [data-slot='sidebar'][data-collapsible='icon'] [data-slot='sidebar-menu'] { gap: calc(var(--ds-touch-target-min) - 2rem); }
+    [data-slot='sidebar'][data-collapsible='icon'] [data-slot='sidebar-menu-item'] { position: relative; }
+    [data-slot='sidebar'][data-collapsible='icon'] [data-slot='sidebar-menu-button'] { position: static; }
+    [data-slot='sidebar'][data-collapsible='icon'] [data-slot='sidebar-menu-button']::before { position: absolute; content: ""; inset: calc((2rem - var(--ds-touch-target-min)) / 2) 0; }
+  }
+}

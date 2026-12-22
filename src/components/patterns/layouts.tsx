@@ -1,6 +1,7 @@
 import { cloneElement, isValidElement, useId, type ComponentProps, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
+import { useScrollRow } from "@/hooks/use-scroll-row"
 
 // AppShell lives in app-shell.tsx so page patterns do not pull in the sidebar.
 
@@ -9,7 +10,7 @@ export function PageHeader({ title, description, actions }: {
 }) {
   return <div className="page-header">
     <div className="page-heading"><h1>{title}</h1>{description && <p>{description}</p>}</div>
-    {actions && <div className="toolbar">{actions}</div>}
+    {actions && <Toolbar>{actions}</Toolbar>}
   </div>
 }
 
@@ -31,8 +32,11 @@ export function SettingsGroup({ title, description, children }: { title: string;
   return <PageSection title={title} description={description} className="settings-group">{children}</PageSection>
 }
 
-export function Toolbar({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("toolbar", className)} {...props} />
+/** One line of controls. It scrolls when they do not fit, and shows that it does.
+ * The plain `toolbar` class still wraps, for groups where every item must show. */
+export function Toolbar({ className, children, ref: outerRef, ...props }: ComponentProps<"div">) {
+  const { ref, rowProps, before, after } = useScrollRow({ ref: outerRef })
+  return <div ref={ref} data-slot="toolbar" {...rowProps} className={cn("toolbar", className)} {...props}>{before}{children}{after}</div>
 }
 
 type ControlProps = { id?: string; "aria-describedby"?: string; "aria-invalid"?: boolean | "true" | "false" }

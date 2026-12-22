@@ -152,8 +152,8 @@
   .evenform-toast-close:focus-visible, .evenform-toast-action:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   @media (pointer: coarse) {
     .evenform-menu-bar-trigger, .evenform-editor-toolbar-button, .evenform-editor-toolbar-input,
-    .evenform-otp-input, .evenform-toast-close, .evenform-toast-action { min-height: var(--ds-touch-target-min); }
-    .evenform-otp-input, .evenform-toast-close { min-width: var(--ds-touch-target-min); }
+    .evenform-otp-input, .evenform-toast-close, .evenform-toast-action { min-height: max(var(--ds-control-height), var(--ds-touch-control-height)); }
+    .evenform-otp-input, .evenform-toast-close { min-width: max(var(--ds-control-height), var(--ds-touch-control-height)); }
     .evenform-scrollbar { opacity: 1; }
   }
   @media (prefers-reduced-motion: reduce) {

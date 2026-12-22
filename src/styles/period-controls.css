@@ -27,5 +27,5 @@
   .evenform-period-option[data-selected] > span { color: inherit; }
   .evenform-period-option[data-disabled] { color: var(--muted-foreground); opacity: .4; cursor: default; }
   .evenform-period-trigger[data-focus-visible], .evenform-period-option[data-focus-visible], .evenform-period-nav[data-focus-visible], .evenform-period-clear[data-focus-visible] { outline: 2px solid var(--ring); outline-offset: 2px; }
-  @media (pointer: coarse) { .evenform-period-trigger, .evenform-period-option, .evenform-period-nav, .evenform-period-clear { min-height: var(--ds-touch-target-min); } .evenform-period-nav, .evenform-period-clear { min-width: var(--ds-touch-target-min); } }
+  @media (pointer: coarse) { .evenform-period-option, .evenform-period-nav { min-height: var(--ds-touch-target-min); } .evenform-period-trigger, .evenform-period-clear { min-height: max(var(--ds-control-height), var(--ds-touch-control-height)); } .evenform-period-clear { min-width: max(var(--ds-control-height), var(--ds-touch-control-height)); } .evenform-period-nav { min-width: var(--ds-touch-target-min); } }
 }

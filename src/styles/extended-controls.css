@@ -202,7 +202,6 @@
 
   .evenform-toggle-group {
     display: inline-flex;
-    flex-wrap: wrap;
     gap: var(--ds-space-1);
     align-items: center;
   }
@@ -224,6 +223,7 @@
     color: var(--muted-foreground);
     font-size: var(--ds-text-label);
     font-weight: var(--ds-weight-medium);
+    white-space: nowrap;
     outline: none;
   }
   .evenform-toggle-item:hover {
@@ -492,27 +492,28 @@
   @media (pointer: coarse) {
     .evenform-accordion-trigger,
     .evenform-menu-item,
-    .evenform-toggle-item,
-    .evenform-number-input,
-    .evenform-number-step,
-    .evenform-combobox-input,
-    .evenform-combobox-action,
     .evenform-slider-control {
       min-height: var(--ds-touch-target-min);
     }
+    .evenform-toggle-item {
+      min-height: max(var(--ds-toggle-height, var(--ds-control-height)), var(--ds-touch-control-height));
+      min-width: max(var(--ds-toggle-height, var(--ds-control-height)), var(--ds-touch-control-height));
+    }
     .evenform-number-group,
     .evenform-combobox-group {
-      min-height: var(--ds-touch-target-min);
+      min-height: max(var(--ds-control-height), var(--ds-touch-control-height));
     }
     .evenform-number-group .evenform-number-input,
     .evenform-number-group .evenform-number-step,
     .evenform-combobox-group .evenform-combobox-input,
     .evenform-combobox-group .evenform-combobox-action {
-      min-height: calc(var(--ds-touch-target-min) - 2 * var(--ds-border-width));
+      min-height: calc(max(var(--ds-control-height), var(--ds-touch-control-height)) - 2 * var(--ds-border-width));
     }
-    .evenform-number-step,
-    .evenform-combobox-action {
+    .evenform-number-step {
       min-width: var(--ds-touch-target-min);
+    }
+    .evenform-combobox-action {
+      min-width: max(var(--ds-control-height), var(--ds-touch-control-height));
     }
     /* Enlarge the radio's pointer target without changing its visual circle. */
     .evenform-radio {
@@ -528,8 +529,8 @@
       gap: max(var(--ds-form-field-gap), var(--ds-space-4));
     }
     .evenform-chip-remove {
-      min-width: var(--ds-touch-target-min);
-      min-height: var(--ds-touch-target-min);
+      min-width: 24px;
+      min-height: 24px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

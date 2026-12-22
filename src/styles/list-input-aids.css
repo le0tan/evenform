@@ -173,11 +173,11 @@
   }
   @media (pointer: coarse) {
     .evenform-input-tag-input {
-      min-height: var(--ds-touch-target-min);
+      min-height: max(var(--ds-control-height), var(--ds-touch-control-height));
     }
     .evenform-input-tag-remove {
-      min-width: var(--ds-touch-target-min);
-      min-height: var(--ds-touch-target-min);
+      min-width: 24px;
+      min-height: 24px;
     }
   }
 }

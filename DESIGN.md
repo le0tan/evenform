@@ -14,7 +14,7 @@
 - 用标题、对齐和留白组织页面。内容需要独立身份、背景或操作边界时，Card 是合适的选择；连续阅读或紧密关联的内容通常可以直接排版。按分组关系判断，避免给每个 section 自动套 Card，也不因追求简洁而删除有助理解的容器。
 - 默认 Compact：正文 14px，控件 32px，Card padding 16px，section gap 32px，Sidebar 224px。
 - Comfortable：正文仍为 14px，控件 40px，Card padding 24px，section gap 40px。
-- 当前实现对触摸设备的主要交互控件设置了 44px 的最小目标尺寸，优先于 Compact 的视觉高度。后续组件应根据输入方式、目标间距与误触风险检查可操作性；视觉图形和有效点击区域不必同样大，不能为了统一密度削弱操作体验。
+- 触摸设备上，控件看起来约 36px（`--ds-touch-control-height`），可点范围 44px（`--ds-touch-target-min`），规则集中在 `src/styles/touch-targets.css`。菜单项、选项和侧栏条目彼此相接，保持 44px 实际高度；文本输入框的可点范围等于其外观。相邻控件至少间隔 `--ds-touch-gap`（8px），可点范围才不会重叠。后续组件应根据输入方式、目标间距与误触风险检查可操作性；视觉图形和有效点击区域不必同样大，不能为了统一密度削弱操作体验。
 - 当前默认页面标题 28px；小标题 16px；标签 13px；辅助文字 12px。这些字号从基础字号派生。内容层级或阅读距离发生变化时可扩展字号语义，并考虑长文本、换行和窄屏表现；数值是起点，不是所有页面的上限。
 - 普通内容优先通过排版和表面关系建立层级，需要轮廓时使用轻边界或细 ring。阴影适合表达浮起、遮挡或可拖动等关系，也可用于确有层次需求的面板；避免边框与阴影重复强调同一边界。渐变、大圆角和强调色应服务于明确的含义、品牌约束或交互，不作为通用装饰惯例，并检查其对层级和一致性的影响。
 - 颜色沿用 shadcn 的 background / foreground / primary / muted / border 等变量。当前额外实现 success / info / warning 状态语义，含 Light / Dark 配对；错误复用 destructive。Badge、StatusMessage、Steps 和指标变化按各自用途使用相同含义。分类图表色不承担业务状态语义。若业务还需新状态，先检查已有语义是否适用，避免仅为换色重复命名。
@@ -86,7 +86,7 @@ Appearance lab 的 General / Tokens / Export 与全局 Design tokens 面板共�
 | 同一状态的次级非文字标记 / 未完成或撤回项 | `--ds-success/info/warning/destructive-subtle` / `--ds-neutral-mark`、`--ds-neutral-mark-subtle`（必须配文字标签） |
 | 正文 / 标题字体 | `--ds-font-body` / `--ds-font-heading` |
 | 控件 / 表面圆角 | `--ds-radius-control` / `--ds-radius-surface`（都基于 `--radius`） |
-| 粗指针最小点击区域 | `--ds-touch-target-min` |
+| 触屏可点范围 / 控件外观高度 / 相邻间距 | `--ds-touch-target-min` / `--ds-touch-control-height` / `--ds-touch-gap` |
 | 页面级层级 | `--ds-layer-raised/sticky/overlay/toast/top`；组件内部 0–2 的局部层级保持局部 |
 | 独立表达状态的控件轮廓（Checkbox / Radio / Switch） | `--ds-control-border`（对背景 ≥ 3:1） |
 | Destructive 着色面 / 着色面上的文字 | `--ds-destructive-surface` / `--ds-destructive-strong` |
@@ -143,7 +143,7 @@ Playground 的修改施加在根节点，因此 Portal 中的 Dialog / Sheet / S
 
 `<Card style={{ "--ds-card-inset": "24px" }}>` 会同步影响 Header / Content；`<CardContent className="px-8">` 只让该 Content 变为 32px，不改变 Header。需要共享传播时优先用变量；刻意脱离某个共享属性时可用 utility。组件自身不再同时携带与 Token 争夺同一属性的尺寸 utility；调用方的 `className` 用于明确的局部选择，不需要 `!important` 才能生效。
 
-属性覆盖后，该属性不再跟随相关全局 Token，这是 CSS 的预期结果。触摸设备的 min-height 仍可能使 h-8 渲染到至少 44px；显式覆盖 min-height 前检查有效点击区域。自定义未分层 CSS、important 与外部主题可能改变上述契约，接入时需按真实级联检查。
+属性覆盖后，该属性不再跟随相关全局 Token，这是 CSS 的预期结果。触摸设备的 min-height 仍会使 h-8 渲染到至少 36px；显式覆盖 min-height 前检查有效点击区域。自定义未分层 CSS、important 与外部主题可能改变上述契约，接入时需按真实级联检查。
 
 Components 的 **Local overrides** 页提供上述实际组件，可以切换密度、调整参数并观察。`scripts/verify-refinements.mjs` 用 computed styles 验证优先级。
 
@@ -158,7 +158,7 @@ Components 的 **Local overrides** 页提供上述实际组件，可以切换密
 | Card / Header / Content / Footer | `--ds-card-inset` → card padding；`--ds-card-stack-gap` → card gap |
 | Dialog | `--ds-dialog-inset` → dialog padding；`--ds-dialog-max-width` → dialog width |
 | Sheet / Header / Body / Footer | `--ds-sheet-inset` → sheet padding；`--ds-sheet-max-width` → sheet width；分组间距跟随 overlay gap |
-| Tabs | `--ds-tabs-inset`、`--ds-tabs-item-gap`、`--ds-tabs-trigger-height`；默认导航 trigger 跟随 control height；`TabsList size="control"` 的水平外框跟随 `--ds-tabs-control-height` → control height，内部减去双侧 inset；触摸目标仍至少 44px，可撑大外框 |
+| Tabs | `--ds-tabs-inset`、`--ds-tabs-item-gap`、`--ds-tabs-trigger-height`；默认导航 trigger 跟随 control height；`TabsList size="control"` 的水平外框跟随 `--ds-tabs-control-height` → control height，内部减去双侧 inset；触屏时 trigger 至少 36px，可撑大外框 |
 | Table | `--ds-table-height`、`--ds-table-padding-x/y` → row height/cell padding；`--ds-table-divider-width` 当前回退值为 0，按表格的阅读需求选择 |
 | DescriptionList / DescriptionItem | `--ds-description-padding-y` → description item padding；`--ds-description-term-width` → description label width；`--ds-description-column-gap` → panel gap；`--ds-description-content-gap` → control gap（窄容器为 form field gap） |
 | Sidebar | width 语义；`--ds-sidebar-inset`、`--ds-sidebar-menu-gap`、`--ds-sidebar-button-height` |
@@ -220,13 +220,13 @@ Playground → Components → In context 展示真实运行信息、长结果与
 
 `src/components/patterns/layouts.tsx` 是组合层，不取代 shadcn。
 
-- **AppShell**：适合带持久导航的工作台，带官方 SidebarProvider 的应用壳；接收 sidebar、header、children 和可选 aside。集成 Skip link、统一 header 和内容最大宽度。
+- **AppShell**：3 个以上页面的应用默认使用，配合可折叠 Sidebar（桌面收成图标栏，手机变抽屉）；带官方 SidebarProvider 的应用壳；接收 sidebar、header、children 和可选 aside。集成 Skip link、统一 header 和内容最大宽度。
 - **PageHeader**：适合常规内容页的标题、副标题和操作区。编辑器等特殊页面可采用任务适配的顶部结构，同时保持清楚的页面身份与标题语义。
 - **PageSection**：同页逻辑内容组，自动关联 section heading；不默认套 Card。
 - **SettingsLayout / SettingsGroup**：设置页侧向或窄屏顶部导航、分组表单、统一间距。
 - **DataListLayout**：工具栏、表格或列表、空状态和 footer。搜索/分页/数据逻辑由业务持有。
 - **DescriptionList / DescriptionItem**：一条记录的属性与摘要，支持容器响应式列数与可选分隔线；选择依据和 API 见上节。
-- **Toolbar**：一组可换行的操作。
+- **Toolbar**：一行操作。放不下时横向滚动并提示还有内容，不折行；规则见 [components.md](docs/components.md#一排放不下时)。
 - **FormField**：label、control、描述、错误的统一节奏。调用方提供 id，并把 `${id}-description` / `${id}-error` 传给控件的 aria-describedby。
 
 新页面先判断任务是否适合已有 Pattern，再组合官方组件。登录页、全屏编辑器、阅读页等不应被强行塞进 Sidebar 工作台结构；可组合或扩展布局，同时沿用适用的 Tokens、交互和无障碍约定。示例中的业务状态保留在页面中；真实产品可按路由、跨页共享或持久化需求放置状态。只有重复的页面结构和演进需求足够明确时，才考虑通用配置层，不为抽象而抽象。
@@ -273,7 +273,7 @@ Sheet 正文优先组合 `SheetBody`，与 Header / Footer 使用同一 inset，
 
 ## 有意保留的固定细节
 
-官方图标大小、checkbox/switch 内部几何、Avatar、Badge、Tooltip 的小内边距、focus ring、popup 的定位和进退场细节目前主要沿用 shadcn Nova 自带样式。分割线的采用与否按前述信息层级原则判断。Sidebar 的折叠 icon 模式、子菜单和 action 附件尺寸保留官方默认，本 Playground 使用 offcanvas 模式。这些细节当前较稳定，不是全局密度的主要调整面，因此尚未全部参数化。若它们成为反复调整的共享需求，或影响可读性和操作体验，应在对应层级补充参数；不必提前为每一个像素增加 Token。
+官方图标大小、checkbox/switch 内部几何、Avatar、Badge、Tooltip 的小内边距、focus ring、popup 的定位和进退场细节目前主要沿用 shadcn Nova 自带样式。分割线的采用与否按前述信息层级原则判断。Sidebar 的子菜单和 action 附件尺寸保留官方默认；图标栏宽 3rem，内边距按 2rem 按钮居中计算。Starter 使用 icon 模式，本 Playground 使用 offcanvas 模式。这些细节当前较稳定，不是全局密度的主要调整面，因此尚未全部参数化。若它们成为反复调整的共享需求，或影响可读性和操作体验，应在对应层级补充参数；不必提前为每一个像素增加 Token。
 
 响应式断点、Skeleton 演示尺寸、开发面板宽度属于局部 composition。Table row height 是最小自然排版约束：多行内容或较大的字号会合理撑高，不强制裁切文字。当前示例在窄屏保留表格局部横向滚动。业务表格可按列数和对照任务选择局部滚动、折叠次要列或改为列表，但应保留字段关联和重要信息，并避免页面整体横向溢出。
 

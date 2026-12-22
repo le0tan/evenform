@@ -38,5 +38,5 @@
   .evenform-date-range-separator { color: var(--muted-foreground); }
   .evenform-date-popover { z-index: var(--ds-layer-overlay); max-width: calc(100vw - var(--ds-space-4)); max-height: var(--available-height); overflow: auto; background: var(--popover); color: var(--popover-foreground); border-radius: var(--radius-lg); box-shadow: var(--ds-shadow-overlay); outline: none; }
   .evenform-date-dialog { padding: var(--ds-space-2); outline: none; }
-  @media (pointer: coarse) { .evenform-calendar-cell, .evenform-calendar-nav, .evenform-date-trigger { min-height: var(--ds-touch-target-min); min-width: var(--ds-touch-target-min); } .evenform-date-control { min-height: var(--ds-touch-target-min); } }
+  @media (pointer: coarse) { .evenform-calendar-cell, .evenform-calendar-nav { min-height: var(--ds-touch-target-min); min-width: var(--ds-touch-target-min); } .evenform-date-trigger { min-height: calc(max(var(--ds-control-height), var(--ds-touch-control-height)) - 2 * var(--ds-border-width)); min-width: max(var(--ds-control-height), var(--ds-touch-control-height)); } .evenform-date-control { min-height: max(var(--ds-control-height), var(--ds-touch-control-height)); } }
 }

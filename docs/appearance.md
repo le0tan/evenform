@@ -100,7 +100,7 @@ These defaults live in `src/styles/control-sizing.css`. Button variants derive
 relative heights from the selected scale. Inputs, Select triggers/options,
 Textareas, Tabs and compound inputs use the corresponding semantic parameters.
 Body text, headings and small indicators are not scaled as page zoom.
-Supported controls retain their 44px minimum target on coarse-pointer devices;
+On coarse-pointer devices controls look at least 36px tall and answer within 44px;
 Small/Medium may share the same outer height while padding and text differ.
 
 Changing density clears only density-dependent layout overrides (and control

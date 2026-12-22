@@ -123,6 +123,8 @@ try {
     await page.getByText("Context target", { exact: true }).press("Shift+F10")
     await page.getByRole("menuitem", { name: "Context action" }).waitFor()
     await page.keyboard.press("Escape")
+    // Focus returns after the menu has left, not in the same tick as Escape.
+    await page.waitForFunction(() => document.activeElement?.textContent === "Context target", null, { timeout: 2000 }).catch(() => {})
     check(`${dir}/${theme}: context keyboard path`, await page.getByText("Context target", { exact: true }).evaluate(element => document.activeElement === element))
     await page.getByRole("button", { name: "Open details", exact: true }).click()
     await page.getByText("Disclosure content", { exact: true }).waitFor()

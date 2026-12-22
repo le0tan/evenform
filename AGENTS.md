@@ -4,7 +4,8 @@
 - Motion defaults live in CSS Tokens. Preserve primitive presence/focus contracts, make transitions interruptible, and verify CSS + JavaScript reduced-motion paths; see docs/motion.md.
 
 - 开始 UI 工作前阅读 DESIGN.md；区分工程契约、设计原则与当前实现，用户明确约束优先。
-- 先判断任务和内容结构，再复用适合的 Evenform 组件（基于 shadcn Nova）与 Layout Patterns；不适合时组合或扩展，不强套 AppShell。
+- 先判断任务和内容结构，再复用适合的 Evenform 组件（基于 shadcn Nova）与 Layout Patterns；不适合时组合或扩展。应用有 3 个以上页面，或入口还会增加时，主导航默认用 AppShell + 可折叠 Sidebar，不要把链接、账号和偏好堆进顶栏；登录、阅读、全屏编辑等单一任务页面不需要 Sidebar。
+- 一排操作或筛选用 Toolbar / ToggleGroup / FilterBar，它们放不下时保持一行并横向滚动；不要自己写 `flex-wrap` 或逐个断点隐藏按钮。触屏尺寸由库负责，不在产品里另设 44px 高度。
 - 相同用途保持一致并优先复用 Tokens。现有语义不适用时可扩展；共享参数优先放在 Semantic 层，组件专属参数放在 Component 层，一次性细节保持局部。CSS 是参数单一来源，不维护需人工同步的 TS/JSON 副本。
 - 根据实际信息层级、内容密度和阅读任务选择 Card、分割线、留白、边界和阴影；避免重复强调，也不要为“极简”机械删减。具体判断见 DESIGN.md。
 - 为适用的控件和流程提供清晰的 hover、focus、selected、disabled、loading、empty 和错误反馈；按实际状态设计，不给每个页面硬加全部状态。
