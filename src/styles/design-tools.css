@@ -286,7 +286,7 @@
   }
   @media (pointer: coarse) {
     [data-slot="event-calendar"] .evenform-event-calendar-button {
-      min-height: var(--ds-touch-target-min);
+      min-height: max(var(--ds-control-height), var(--ds-touch-control-height));
     }
   }
   @media (prefers-reduced-motion: reduce) {

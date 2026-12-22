@@ -17,7 +17,7 @@ Reviewed against main `121066ea7823bcec4788cb048e57c5d0d47f81c3`, fetched on
 | Accordion / Collapsible | CSS height transition from Base UI measured panel height; tokenized chevron | Preserve; no custom presence or height measurement engine |
 | Popover / Menu / PreviewCard / Combobox | Shared fast fade/0.98 scale; interruptible CSS | Keep structure; replace scale literal with shared semantic and centralize popup timing |
 | Dialog / Select / Tooltip | 100ms / animation-utility defaults, 95% scale and directional utility distances | Replace with shared CSS transitions and Base UI starting/ending styles |
-| Sheet / Sidebar | Fixed 150/200ms, ease-in-out/linear, 2.5rem Sheet displacement | Tokenize; keep directional Sheet movement at three enter distances |
+| Sheet / Sidebar | Fixed 150/200ms, ease-in-out/linear, 2.5rem Sheet displacement | Tokenize; keep directional Sheet movement at three enter distances. The mobile Sidebar drawer slides its full width with the same duration, and does not move under reduced motion |
 | Toast / Tree chevrons / Scrollbar | Tokenized opacity/transform and swipe behavior | Preserve; Toast entrance distance now follows the motion semantic |
 | Tabs | Background/line moved instantly between triggers | Opt-in persistent Base UI Indicator, no separate selection store |
 | CopyButton | Immediate loading, replaced text/icon, changing intrinsic width | Reuse controlled FeedbackButton with reserved faces and delayed loading visibility |

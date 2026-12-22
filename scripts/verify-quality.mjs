@@ -8,6 +8,7 @@ for (const name of [
   "verify-overlay-quality",
   "verify-data-media",
   "verify-pattern-quality",
+  "verify-narrow-screen",
 ]) {
   const result = spawnSync(process.execPath, [fileURLToPath(new URL(`./${name}.mjs`, import.meta.url))], { stdio: "inherit" })
   if (result.error) throw result.error

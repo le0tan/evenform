@@ -55,6 +55,11 @@
   [data-slot="sheet-content"][data-side="top"] { --_sheet-y: calc(-3 * var(--ds-motion-enter-distance)); }
   [data-slot="sheet-content"][data-side="bottom"] { --_sheet-y: calc(3 * var(--ds-motion-enter-distance)); }
   [data-slot="sheet-content"]:is([data-starting-style], [data-ending-style]) { opacity: 0; transform: translate(var(--_sheet-x), var(--_sheet-y)); }
+  /* The mobile Sidebar is a Sheet under its own data-slot. A drawer slides its
+     whole width, so its content and edge arrive together. */
+  [data-slot="sidebar"][data-mobile="true"] { transition: transform var(--ds-sheet-duration, var(--ds-duration-standard)) var(--ds-ease-out), opacity var(--ds-sheet-duration, var(--ds-duration-standard)) var(--ds-ease-out); --_drawer-x: -100%; }
+  [data-slot="sidebar"][data-mobile="true"][data-side="right"] { --_drawer-x: 100%; }
+  [data-slot="sidebar"][data-mobile="true"]:is([data-starting-style], [data-ending-style]) { transform: translateX(var(--_drawer-x)); }
   /* A quicker exit still reverses from the current interpolated appearance. */
   :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"])[data-ending-style] { transition-duration: var(--ds-duration-fast); }
 
@@ -164,6 +169,6 @@
 @media (prefers-reduced-motion: reduce) {
   .evenform-morphing-popover::before { transform: none !important; }
   *, *::before, *::after { animation-iteration-count: 1 !important; transition-delay: 0s !important; }
-  :is(.evenform-floating-panel, [data-slot="select-content"], [data-slot="tooltip-content"], [data-slot="dialog-content"], [data-slot="sheet-content"]):is([data-starting-style], [data-ending-style]) { transform: none; }
+  :is(.evenform-floating-panel, [data-slot="select-content"], [data-slot="tooltip-content"], [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="sidebar"][data-mobile="true"]):is([data-starting-style], [data-ending-style]) { transform: none; }
   [data-slot="alert-dialog-content"]:is([data-starting-style], [data-ending-style]) { transform: translate(-50%, -50%); }
 }

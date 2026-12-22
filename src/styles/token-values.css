@@ -92,8 +92,11 @@
   --ds-radius-control: var(--radius);
   --ds-radius-surface: calc(var(--radius) * 1.4);
   --ds-control-height: 32px;
-  /* Minimum coarse-pointer hit area for interactive controls. */
+  /* Coarse pointers: the area that answers, how tall a control looks, and the
+     gap that lets neighbouring areas meet without overlapping. */
   --ds-touch-target-min: 44px;
+  --ds-touch-control-height: 36px;
+  --ds-touch-gap: 8px;
   --ds-button-height-sm: calc(var(--ds-control-height) - var(--ds-space-1));
   --ds-button-height-md: var(--ds-control-height);
   --ds-button-height-lg: calc(var(--ds-control-height) + var(--ds-space-1));

@@ -15,6 +15,39 @@
 .section-header h2 { font-size: var(--ds-text-section-title); font-weight: var(--ds-weight-semibold); line-height: var(--ds-leading-tight); letter-spacing: -0.015em; }
 .section-header p { color: var(--muted-foreground); font-size: var(--ds-text-label); margin-top: var(--ds-space-1); }
 .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ds-toolbar-gap); }
+/* A row that keeps one line and scrolls; see hooks/use-scroll-row. The padding
+   leaves room for focus rings and touch targets that overflow would clip, and
+   the equal negative margin keeps the row where it was. */
+[data-scroll-row] { flex-wrap: nowrap; min-width: 0; max-width: calc(100% + 2 * var(--ds-space-1)); padding: 6px var(--ds-space-1); margin: calc(-1 * 6px) calc(-1 * var(--ds-space-1)); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: var(--ds-touch-target-min); }
+[data-scroll-row]::-webkit-scrollbar { display: none; }
+[data-scroll-row] > * { flex-shrink: 0; }
+/* A search field gives up width first, down to a usable minimum. */
+[data-scroll-row] > :is([data-ds-component='input'], [data-slot='input-group'], .search-control) { flex: 1 1 14rem; min-width: 8rem; }
+[data-scroll-row] [data-scroll-row] { flex-shrink: 0; padding: 0; margin: 0; overflow: visible; }
+[data-scroll-row] { --_fade: 22px; --_fade-left: 0px; --_fade-right: 0px; --_edge: rgb(0 0 0 / 30%); --_edge-left: #000; --_edge-right: #000; }
+[data-scroll-row][data-scroll-left] { --_fade-left: var(--_fade); --_edge-left: var(--_edge); }
+[data-scroll-row][data-scroll-right] { --_fade-right: var(--_fade); --_edge-right: var(--_edge); }
+[data-scroll-row]:is([data-scroll-left], [data-scroll-right]) { mask-image: linear-gradient(90deg, var(--_edge-left), #000 var(--_fade-left), #000 calc(100% - var(--_fade-right)), var(--_edge-right)); }
+[data-slot='scroll-row-arrow'] { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  [data-slot='scroll-row-arrow'] { position: sticky; z-index: 1; display: block; align-self: center; width: 0; height: var(--_arrow); --_arrow: 24px; }
+  /* Sticky offsets start inside the row's own padding; go back to its edge. */
+  [data-slot='scroll-row-arrow'][data-side='left'] { left: calc(-1 * var(--ds-space-1)); }
+  [data-slot='scroll-row-arrow'][data-side='right'] { right: calc(-1 * var(--ds-space-1)); }
+  /* The arrow takes no room, so neither may the gap beside it. */
+  [data-slot='scroll-row-arrow']:first-child { margin-inline-end: calc(-1 * var(--_row-gap, 0px)); }
+  [data-slot='scroll-row-arrow']:last-child { margin-inline-start: calc(-1 * var(--_row-gap, 0px)); }
+  [data-slot='scroll-row-arrow'] button { position: absolute; top: 0; display: grid; place-items: center; width: var(--_arrow); height: var(--_arrow); border: var(--ds-border-width) solid var(--border); border-radius: 50%; background: var(--background); color: var(--foreground); }
+  [data-slot='scroll-row-arrow'] button:hover { background: var(--muted); }
+  [data-slot='scroll-row-arrow'][data-side='left'] button { left: 2px; }
+  [data-slot='scroll-row-arrow'][data-side='right'] button { right: 2px; }
+  [data-slot='scroll-row-arrow'] svg { width: 14px; height: 14px; }
+  /* Items fade out completely under an arrow, which the second mask layer keeps. */
+  [data-scroll-row] { --_fade: 48px; --_edge: transparent; --_hole-left: 0px; --_hole-right: 0px; }
+  [data-scroll-row][data-scroll-left] { --_hole-left: 12px; }
+  [data-scroll-row][data-scroll-right] { --_hole-right: 12px; }
+  [data-scroll-row]:is([data-scroll-left], [data-scroll-right]) { mask-image: radial-gradient(circle at 14px 50%, #000 var(--_hole-left), transparent var(--_hole-left)), radial-gradient(circle at calc(100% - 14px) 50%, #000 var(--_hole-right), transparent var(--_hole-right)), linear-gradient(90deg, var(--_edge-left), var(--_edge-left) calc(var(--_fade-left) / 2), #000 var(--_fade-left), #000 calc(100% - var(--_fade-right)), var(--_edge-right) calc(100% - var(--_fade-right) / 2), var(--_edge-right)); }
+}
 .form-field { display: flex; flex-direction: column; gap: var(--ds-form-field-gap); min-width: 0; }
 .form-field [data-slot='label'] { font-size: var(--ds-text-label); }
 .field-description { color: var(--muted-foreground); font-size: var(--ds-text-caption); }
@@ -56,7 +89,7 @@
   .app-shell-header { padding-inline: min(var(--ds-page-padding-x), var(--ds-space-4)); }
   .app-shell-main { padding: var(--ds-page-padding-y) min(var(--ds-page-padding-x), var(--ds-space-4)); }
   .page-header { align-items: flex-start; flex-direction: column; }
-  .page-header .toolbar { width: 100%; }
+  .page-header .toolbar { align-self: stretch; }
 }
 
 }

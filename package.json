@@ -47,6 +47,7 @@
     "verify:motion-review": "node scripts/verify-motion-review.mjs",
     "verify:overlay-quality": "node scripts/verify-overlay-quality.mjs",
     "verify:pattern-quality": "node scripts/verify-pattern-quality.mjs",
+    "verify:narrow-screen": "node scripts/verify-narrow-screen.mjs",
     "verify:adoption-feedback": "node scripts/verify-adoption-feedback.mjs",
     "verify:consumer-promotions": "node scripts/verify-consumer-promotions.mjs"
   },

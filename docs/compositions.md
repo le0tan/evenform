@@ -31,7 +31,8 @@ spacing. Vertical lists also keep their original trigger contract.
 `--ds-tabs-control-height` overrides that outer sizing target;
 `--ds-tabs-inset` and `--ds-tabs-trigger-height` remain intentional component
 escapes. Tall content may expand the list. On coarse pointers every trigger
-retains a minimum 44px target; inset makes the outer list taller than 44px.
+looks at least 36px tall and answers within 44px; inset makes the outer list
+taller than the trigger.
 Do not shrink those targets to force touch controls onto one line.
 
 ## Sheet header with actions

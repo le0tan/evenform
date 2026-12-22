@@ -61,7 +61,8 @@ try {
     assert(trigger.width <= trigger.container, "Long selected labels must not widen the form")
     assert.equal(trigger.truncates, "ellipsis")
     assert(trigger.overflowingValue, "Fixture must actually exercise a truncated label")
-    assert.equal(trigger.height, width === 320 ? 44 : density === "compact" ? 32 : 40)
+    // Touch looks 36px at least; verify-narrow-screen measures the 44px that answers.
+    assert.equal(trigger.height, density === "comfortable" ? 40 : width === 320 ? 36 : 32)
     const richLabel = await page.getByRole("combobox", { name: "Team", exact: true }).evaluate(element => {
       const value = element.querySelector('[data-slot="select-value"]')
       const icon = value.querySelector('svg').getBoundingClientRect()

@@ -50,5 +50,5 @@
   .ds-form-section-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ds-form-group-gap); }
   @container evenform-form-section (min-width: 36rem) { .ds-form-section-fields[data-columns='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   /* Joined borders and keyboard glyphs use fixed geometry. */
-  @media (pointer: coarse) { .ds-tag button { min-width: 28px; min-height: 28px; } .ds-pagination-link { min-height: var(--ds-touch-target-min); min-width: var(--ds-touch-target-min); } }
+  @media (pointer: coarse) { .ds-tag button { min-width: 28px; min-height: 28px; } .ds-pagination-link { min-height: max(var(--ds-control-height), var(--ds-touch-control-height)); min-width: max(var(--ds-control-height), var(--ds-touch-control-height)); } }
 }

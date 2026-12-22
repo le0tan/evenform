@@ -44,6 +44,16 @@ type SidebarContextProps = {
   toggleSidebar: () => void
 }
 
+/** The last choice, or null when there is none to read (first visit, SSR). */
+function readStoredOpen(key: string | false) {
+  if (!key) return null
+  try {
+    const value = document.cookie.split("; ").find((entry) => entry.startsWith(`${key}=`))?.slice(key.length + 1)
+    return value === "true" ? true : value === "false" ? false : null
+  } catch { return null }
+}
+const subscribeToNothing = () => () => {}
+
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
 const SidebarRailOutletContext = React.createContext<HTMLElement | null | undefined>(undefined)
 
@@ -60,6 +70,7 @@ function SidebarProvider({
   defaultOpen = true,
   open: openProp,
   onOpenChange: setOpenProp,
+  persistKey = SIDEBAR_COOKIE_NAME,
   className,
   style,
   children,
@@ -68,25 +79,29 @@ function SidebarProvider({
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /** Cookie that remembers the desktop state and wins over `defaultOpen` on the
+   * next visit. Use another name for a second provider, or false to forget. */
+  persistKey?: string | false
 }) {
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
-  const [_open, _setOpen] = React.useState(defaultOpen)
-  const open = openProp ?? _open
+  const [_open, _setOpen] = React.useState<boolean | null>(null)
+  const stored = React.useSyncExternalStore(subscribeToNothing, () => readStoredOpen(persistKey), () => null)
+  const open = openProp ?? _open ?? stored ?? defaultOpen
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value
       if (openProp === undefined) _setOpen(openState)
       setOpenProp?.(openState)
 
-      try {
-        document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+      if (persistKey) try {
+        document.cookie = `${persistKey}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
       } catch { /* The sidebar remains usable when storage is unavailable. */ }
     },
-    [setOpenProp, open, openProp]
+    [setOpenProp, open, openProp, persistKey]
   )
 
   // Helper to toggle the sidebar.
@@ -144,6 +159,7 @@ function Sidebar({
   dir,
   mobileFinalFocus,
   onMobileOpenChangeComplete,
+  closeOnNavigate = true,
   ...props
 }: React.ComponentProps<"div"> & {
   side?: "left" | "right"
@@ -151,6 +167,10 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none"
   mobileFinalFocus?: React.ComponentProps<typeof SheetContent>["finalFocus"]
   onMobileOpenChangeComplete?: React.ComponentProps<typeof Sheet>["onOpenChangeComplete"]
+  /** Following a link closes the mobile drawer. Buttons leave it open, since
+   * they may expand a group or change a setting; call `setOpenMobile(false)`
+   * from a button that navigates. */
+  closeOnNavigate?: boolean
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
   const [railOutlet, setRailOutlet] = React.useState<HTMLDivElement | null>(null)
@@ -173,6 +193,13 @@ function Sidebar({
   }
 
   if (isMobile) {
+    const onNavigate = (event: React.MouseEvent) => {
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]")
+      // Client routers prevent the default, so that says nothing about intent.
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      if (link.hasAttribute("download") || (link.target && link.target !== "_self")) return
+      setOpenMobile(false)
+    }
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile} onOpenChangeComplete={onMobileOpenChangeComplete}>
         <SheetContent
@@ -195,7 +222,7 @@ function Sidebar({
             <SheetTitle>Sidebar</SheetTitle>
             <SheetDescription>Displays the mobile sidebar.</SheetDescription>
           </SheetHeader>
-          <div className="flex h-full w-full flex-col">{children}</div>
+          <div className="flex h-full w-full flex-col" onClick={closeOnNavigate ? onNavigate : undefined}>{children}</div>
         </SheetContent>
       </Sheet>
     )
@@ -268,7 +295,8 @@ function SidebarTrigger({
       variant="ghost"
       size="icon-sm"
       aria-expanded={isMobile ? openMobile : open}
-      className={className}
+      // An open sidebar is the resting state, so the trigger does not look pressed.
+      className={(state) => cn("aria-expanded:not-hover:bg-transparent", typeof className === "function" ? className(state) : className)}
       onClick={(event) => {
         onClick?.(event)
         if (!event.defaultPrevented) toggleSidebar()

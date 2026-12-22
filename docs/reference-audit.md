@@ -45,7 +45,7 @@ CSS 是参数单一来源；本次扩展没有新增全局 Token，继续复用�
 | InputTag | ui/input-tag；tag、combobox 的多选 chips | 源码具备自由建值/分隔符/粘贴/验证/去重/限制/删除；已知选项选择仍用 Combobox |
 | InputNumber | ui/number-field | 源码具备；数字解析/格式/步长/上下界 |
 | VerificationCode | ui/otp-field | 源码具备；粘贴/填充/输入/校验，发送核验归业务 |
-| Layout | patterns/layouts、header-layout、content-layout、detail-layout、split-layout | 源码具备；按任务选择 shell，不强套持久 Sidebar |
+| Layout | patterns/layouts、header-layout、content-layout、detail-layout、split-layout | 源码具备；选壳规则见 components.md「页面壳与导航」；多页面应用默认可折叠 Sidebar |
 | Link | 原生 a + Button render / Typography | 组合覆盖；保留 href/路由语义，不为外观另建导航客户端 |
 | List | ui/virtual-list；patterns/layouts 的 DataListLayout + 原生 ul/ol；activity-feed 等 | 源码具备普通列表组合与独立窗口渲染；动态行测量、焦点行保留、完整 DOM 模式；非隐式树/表格虚拟化 |
 | Message | ui/toast | 源码具备；短时反馈与计时/关闭/播报 |

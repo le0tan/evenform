@@ -9,6 +9,7 @@
 @import "./styles/patterns.css";
 @import "./styles/extended-controls.css";
 @import "./styles/extended-patterns.css";
+@import "./styles/touch-targets.css";
 @import "./styles/motion.css";
 
 /* Verification fixtures and recorded DOM are not application utility sources. */

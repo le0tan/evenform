@@ -56,7 +56,7 @@
   }
   @media (pointer: coarse) { .showcase-library-search, .showcase-nav-link, .showcase-nav-heading, .showcase-starter-link { min-height: var(--ds-touch-target-min, 44px); } }
   @media (max-width: 480px) and (pointer: coarse) {
-    .showcase-token-toggle { min-width: var(--ds-touch-target-min, 44px); }
+    .showcase-token-toggle { min-width: var(--ds-touch-control-height, 36px); }
   }
   @media (prefers-reduced-motion: reduce) { :is(.showcase-nav-heading svg, .showcase-category-toggle svg, .showcase-library-search, .showcase-nav-link, .showcase-nav-heading, .showcase-starter-link, .showcase-category-toggle) { transition: none; } }
 }
