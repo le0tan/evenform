@@ -38,6 +38,6 @@ export function CollapsibleSidebarExample() {
   return <>
       <h3>Collapsible sidebar</h3>
       <ToggleGroup aria-label="Preview width" value={[phone ? "phone" : "desktop"]} onValueChange={(next) => next[0] && setPhone(next[0] === "phone")}><ToggleGroupItem value="desktop">Desktop</ToggleGroupItem><ToggleGroupItem value="phone">Phone</ToggleGroupItem></ToggleGroup>
-      <div className="max-w-full overflow-x-auto"><iframe title="Starter with a collapsible sidebar" src={`${import.meta.env.BASE_URL}starter.html`} loading="lazy" className="h-[420px] max-w-none rounded-lg border" style={{ width: phone ? 375 : 860 }} /></div>
+      <div className="max-w-full overflow-x-auto"><iframe title="Application with a collapsible sidebar" src={`${import.meta.env.BASE_URL}sidebar-example.html`} loading="lazy" className="h-[420px] max-w-none rounded-lg border" style={{ width: phone ? 375 : 860 }} /></div>
   </>
 }

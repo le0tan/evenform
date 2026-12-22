@@ -1,13 +1,15 @@
 import assert from "node:assert/strict"
-import { mkdir, writeFile } from "node:fs/promises"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { chromium } from "playwright"
 
 // One-line rows, touch sizing and the collapsible sidebar, in the source server.
 const origin = process.env.EVENFORM_URL || "http://127.0.0.1:5173"
 const output = new URL("../evidence/narrow-screen/", import.meta.url)
 await mkdir(output, { recursive: true })
-await writeFile(new URL("fixture.html", output), '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="./fixture.tsx"></script></body></html>')
-await writeFile(new URL("fixture.tsx", output), `
+/** Rewriting an unchanged fixture would make Vite reload pages that are being checked. */
+const writeFixture = async (name, content) => { const file = new URL(name, output); if (await readFile(file, "utf8").catch(() => "") !== content) await writeFile(file, content) }
+await writeFixture("fixture.html", '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="./fixture.tsx"></script></body></html>')
+await writeFixture("fixture.tsx", `
 import React, {useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import '../../src/index.css';
@@ -100,11 +102,9 @@ async function touchRows(dir, density) {
   await page.context().close()
 }
 
-/** Smooth scrolling has no fixed length; wait until the row has stopped. */
-const still = row => row.evaluate(async e => { for (let last = NaN, same = 0; same < 6;) { await new Promise(requestAnimationFrame); same = e.scrollLeft === last ? same + 1 : 0; last = e.scrollLeft } })
-
 async function mouseRows(dir) {
-  const page = await open(`${fixture}?dir=${dir}`)
+  // Reduced motion makes each scroll immediate, so the checks do not race an animation.
+  const page = await open(`${fixture}?dir=${dir}`, { reducedMotion: "reduce" })
   const row = page.getByTestId("toolbar")
   const start = dir === "ltr" ? "left" : "right", end = dir === "ltr" ? "right" : "left"
   const arrows = async () => (await readRows(page))[0].arrows
@@ -118,12 +118,19 @@ async function mouseRows(dir) {
   const inside = side => arrow(side).evaluate((e) => { const r = e.getBoundingClientRect(), b = e.closest("[data-scroll-row]").getBoundingClientRect(); return Math.min(r.left - b.left, b.right - r.right) === 2 })
   for (let i = 0; i < 6 && (await arrows()).includes(end); i++) {
     check(`${dir}: arrow ${i} sits 2px from the edge, where the mask leaves room for it`, await inside(end))
-    await arrow(end).click(); await page.waitForTimeout(100); await still(row); await settle(page)
+    // A raw click: the arrow may leave as soon as it is pressed, which locator.click()
+    // takes for a miss and retries until it times out.
+    const from = await row.evaluate(e => e.scrollLeft), box = await arrow(end).boundingBox()
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await page.waitForFunction(([e, x]) => e.scrollLeft !== x, [await row.elementHandle(), from], { timeout: 5000 })
+    await settle(page)
   }
   check(`${dir}: arrows reach the end`, await arrows() === start && await inside(start))
-  await page.getByRole("button", { name: "Action 0", exact: true }).focus(); await page.waitForTimeout(100); await still(row)
+  await page.getByRole("button", { name: "Action 0", exact: true }).focus(); await settle(page)
   check(`${dir}: focus brings an item into view`, await page.getByRole("button", { name: "Action 0", exact: true }).evaluate(e => { const r = e.getBoundingClientRect(), b = e.closest("[data-scroll-row]").getBoundingClientRect(); return r.left >= b.left && r.right <= b.right }))
-  await page.setViewportSize({ width: 1100, height: 844 }); await settle(page)
+  await page.setViewportSize({ width: 1100, height: 844 })
+  await page.waitForFunction(() => innerWidth === 1100 && !document.querySelector("[data-slot=scroll-row-arrow]"), null, { timeout: 5000 }).catch(() => {})
+  await settle(page)
   check(`${dir}: nothing extra when everything fits`, (await readRows(page)).every(r => !r.overflow && r.arrows === "") && await row.evaluate(e => getComputedStyle(e).maskImage === "none" && !e.style.columnGap))
   await page.context().close()
 }
@@ -152,8 +159,8 @@ async function touchTargets() {
 }
 
 async function sidebar() {
-  const starter = `${origin}/starter.html`
-  const desktop = await open(starter, { viewport: { width: 1100, height: 700 } })
+  const example = `${origin}/sidebar-example.html`
+  const desktop = await open(example, { viewport: { width: 1100, height: 700 } })
   const trigger = page => page.locator("[data-slot=sidebar-trigger]")
   await trigger(desktop).click(); await desktop.waitForTimeout(400)
   const rail = await desktop.evaluate(() => { const box = document.querySelector("[data-slot=sidebar-container]").getBoundingClientRect(); return [...document.querySelectorAll("[data-slot=sidebar-menu-button], [data-slot=sidebar-header] .size-8")].map(e => { const r = e.getBoundingClientRect(); return { left: r.left - box.left, right: box.right - r.right, width: r.width, height: r.height } }) })
@@ -166,7 +173,7 @@ async function sidebar() {
   await desktop.context().close()
 
   for (const reducedMotion of ["no-preference", "reduce"]) {
-    const phone = await open(starter, { ...touch, reducedMotion })
+    const phone = await open(example, { ...touch, reducedMotion })
     const frames = await phone.evaluate(async () => {
       const lefts = []
       document.querySelector("[data-slot=sidebar-trigger]").click()
@@ -188,8 +195,30 @@ async function sidebar() {
   }
 }
 
+/** A few destinations: links in one header line on a wide screen, a drawer on a phone. */
+async function starter() {
+  const page = await open(`${origin}/starter.html`, { viewport: { width: 1280, height: 700 } })
+  const header = page.locator("[data-slot=header-shell-header-content]")
+  const links = page.getByRole("navigation", { name: "Main" }).getByRole("link")
+  for (const width of [1280, 768]) {
+    await page.setViewportSize({ width, height: 700 }); await settle(page)
+    check(`Starter ${width}: links in one header line, no sidebar`, await links.count() === 3 && await header.evaluate(e => e.offsetHeight) <= 60 && await page.locator("[data-slot=sidebar], [data-slot=sidebar-trigger]").count() === 0)
+  }
+  await page.screenshot({ path: new URL("starter-wide.png", output).pathname })
+  await links.filter({ hasText: "People" }).click()
+  await page.getByRole("heading", { name: "People" }).waitFor({ timeout: 3000 }).catch(() => {})
+  check("Starter: a header link opens its page", await page.getByRole("heading", { name: "People" }).isVisible() && await links.filter({ hasText: "People" }).getAttribute("aria-current") === "page")
+  await page.setViewportSize({ width: 767, height: 700 }); await settle(page)
+  check("Starter 767: links move into the drawer", await links.count() === 0 && await page.locator("[data-slot=sidebar-trigger]").isVisible())
+  await page.locator("[data-slot=sidebar-trigger]").click(); await page.waitForTimeout(400)
+  await page.screenshot({ path: new URL("starter-phone.png", output).pathname })
+  await page.locator("[data-mobile=true]").getByRole("link", { name: "Settings" }).click(); await page.waitForTimeout(400)
+  check("Starter: choosing a page closes the drawer", await page.locator("[data-mobile=true]").count() === 0 && await page.getByRole("heading", { name: "Settings" }).isVisible())
+  await page.context().close()
+}
+
 try {
-  const results = await Promise.allSettled([touchRows("ltr", "compact"), touchRows("rtl", "compact"), touchRows("ltr", "comfortable"), mouseRows("ltr"), mouseRows("rtl"), touchTargets(), sidebar()])
+  const results = await Promise.allSettled([touchRows("ltr", "compact"), touchRows("rtl", "compact"), touchRows("ltr", "comfortable"), mouseRows("ltr"), mouseRows("rtl"), touchTargets(), sidebar(), starter()])
   const failed = results.filter(result => result.status === "rejected").map(result => result.reason)
   for (const error of failed) console.error("FAIL", error.message)
   if (failed.length) throw failed[0]

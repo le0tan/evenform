@@ -20,6 +20,7 @@ export default defineConfig(({ mode }) => ({
       input: mode === "starter" ? resolve(import.meta.dirname, "starter.html") : {
         showcase: resolve(import.meta.dirname, "index.html"),
         starter: resolve(import.meta.dirname, "starter.html"),
+        sidebar: resolve(import.meta.dirname, "sidebar-example.html"),
       },
     },
   },
