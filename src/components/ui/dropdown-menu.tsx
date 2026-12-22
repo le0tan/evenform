@@ -119,7 +119,7 @@ function DropdownMenuCheckboxItem({
       }
       {...props}
     >
-      <span className="min-w-0 flex-1">{children}</span>
+      <span className="evenform-item-label">{children}</span>
       <MenuPrimitive.CheckboxItemIndicator className="evenform-menu-indicator">
         <CheckIcon aria-hidden="true" className="size-4" />
       </MenuPrimitive.CheckboxItemIndicator>
@@ -143,7 +143,7 @@ function DropdownMenuRadioItem({
       }
       {...props}
     >
-      <span className="min-w-0 flex-1">{children}</span>
+      <span className="evenform-item-label">{children}</span>
       <MenuPrimitive.RadioItemIndicator className="evenform-menu-indicator">
         <CheckIcon aria-hidden="true" className="size-4" />
       </MenuPrimitive.RadioItemIndicator>
@@ -167,7 +167,7 @@ function DropdownMenuSubTrigger({
       }
       {...props}
     >
-      <span className="min-w-0 flex-1">{children}</span>
+      <span className="evenform-item-label">{children}</span>
       <ChevronRightIcon aria-hidden="true" className="size-4 rtl:rotate-180" />
     </MenuPrimitive.SubmenuTrigger>
   )

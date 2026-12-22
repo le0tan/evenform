@@ -36,7 +36,7 @@ function AccordionTrigger({
         }
         {...props}
       >
-        <span className="min-w-0 flex-1">{children}</span>
+        <span className="evenform-item-label">{children}</span>
         <ChevronDownIcon
           aria-hidden="true"
           className="evenform-accordion-chevron size-4 shrink-0"

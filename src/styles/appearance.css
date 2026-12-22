@@ -73,10 +73,11 @@
     0 12px 24px -12px oklch(0 0 0 / 48%), 0 32px 80px -16px oklch(0 0 0 / 72%);
   --popover: var(--ds-neutral-800);
 }
-/* Flat keeps a hairline boundary for portal surfaces that otherwise rely on shadow.
+/* Flat has no shadow and a dark page does not show one, so both keep a hairline
+   boundary for portal surfaces that otherwise rely on shadow.
    Component-specific overrides and utilities still win in the components layer. */
 @layer components {
-  :root[data-elevation="flat"]
+  :root:is([data-elevation="flat"], .dark)
     :is(
       .evenform-floating-panel,
       .evenform-date-popover,

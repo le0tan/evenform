@@ -134,8 +134,8 @@
     transform: translate(0, 0) scale(1, 1);
     transition: transform var(--ds-morph-duration, var(--ds-duration-standard)) var(--ds-ease-out);
   }
-  :root[data-elevation="flat"] .evenform-morphing-popover { outline: none; }
-  :root[data-elevation="flat"] .evenform-morphing-popover::before { outline: 1px solid var(--border); outline-offset: -1px; }
+  :root:is([data-elevation="flat"], .dark) .evenform-morphing-popover { outline: none; }
+  :root:is([data-elevation="flat"], .dark) .evenform-morphing-popover::before { outline: 1px solid var(--border); outline-offset: -1px; }
   .evenform-morphing-popover:is([data-starting-style], [data-ending-style], [data-morph-origin])::before {
     transform: translate(var(--_morph-x, 0px), var(--_morph-y, 0px)) scale(var(--_morph-scale-x, 1), var(--_morph-scale-y, 1));
   }
