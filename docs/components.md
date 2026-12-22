@@ -70,7 +70,7 @@ Select 的触发器限制在可用容器内，长纯文本选中值单行省略�
 | 模块 | 主要导出与配置 | 责任边界 |
 | --- | --- | --- |
 | `tabs` | Tabs/List/Trigger/Content | `TabsList size="control"` 用于混合控件工具栏，水平外框跟随 control height（触摸目标可撑高）；默认导航尺寸不变。Base UI value、orientation 与按需 keepMounted；四个包装保留字符串或原始 primitive state 回调形式的 className，并与 Evenform 默认类合并；挂载保留不等于持久化 |
-| `sidebar` | **可折叠侧栏（主导航默认选择）**：SidebarProvider/persistKey/useSidebar；Sidebar/collapsible/closeOnNavigate/Header/Content/Footer/Group/Menu 等部件、Trigger/Rail/Inset；mobileFinalFocus/onMobileOpenChangeComplete | `collapsible="icon"` 收成图标栏，`offcanvas` 整体收起；手机上自动变成抽屉，点链接后自动关闭（按钮不关，导航按钮自行调用 `setOpenMobile(false)`）；桌面折叠状态存入 cookie，优先于 `defaultOpen`，多个 Provider 用不同 `persistKey`，`false` 关闭。每个 SidebarMenuButton 传 `tooltip`，图标栏才有名称提示；mobileFinalFocus 与 onMobileOpenChangeComplete 透传移动浮层的焦点和关闭生命周期，路由与示例定位仍由应用负责；SidebarInset 是 main，已有 shell 中避免重复 main；Provider 不注册全局快捷键，应用自行处理并避开编辑焦点 |
+| `sidebar` | **可折叠侧栏与手机抽屉**：SidebarProvider/persistKey/useSidebar；Sidebar/collapsible/closeOnNavigate/Header/Content/Footer/Group/Menu 等部件、Trigger/Rail/Inset；mobileFinalFocus/onMobileOpenChangeComplete | `collapsible="icon"` 收成图标栏，`offcanvas` 整体收起；手机上自动变成抽屉，点链接后自动关闭（按钮不关，导航按钮自行调用 `setOpenMobile(false)`）；桌面折叠状态存入 cookie，优先于 `defaultOpen`，多个 Provider 用不同 `persistKey`，`false` 关闭。每个 SidebarMenuButton 传 `tooltip`，图标栏才有名称提示；mobileFinalFocus 与 onMobileOpenChangeComplete 透传移动浮层的焦点和关闭生命周期，路由与示例定位仍由应用负责；SidebarInset 是 main，已有 shell 中避免重复 main；Provider 不注册全局快捷键，应用自行处理并避开编辑焦点 |
 | `breadcrumb` | Breadcrumb/List/Item/Link/Page/Separator/Ellipsis；BreadcrumbPath/items | 原生路径链接，最后项 aria-current=page；路由由应用提供 |
 | `pagination` | Pagination/Content/Item/Link/Ellipsis；PaginationControls/page/pageCount/onPageChange/disabled | Controls 从 1 开始；URL 分页用链接 parts；数据与页数归应用 |
 | `pagination-bar` | PaginationBar/page/pageSize/total/pageCount/hasNextPage/onPageChange/onPageSizeChange/pageSizes；formatRange/formatPage/formatPageSize 与各 label | 范围摘要 + 每页条数 + 上/下一页，不依赖表格引擎；page 从 1 开始，pageSize 可为 Infinity；total 未知时不显示范围，用 hasNextPage 表达游标分页；数据切片、URL 状态归应用。DataTablePagination 是绑定 TanStack 实例的同一组件 |
@@ -456,13 +456,16 @@ Showcase 的目录、表格、日期/层级/文件、媒体、产品 Patterns、
 
 ## 页面壳与导航
 
-| 应用 | 用 | 手机上 |
-| --- | --- | --- |
-| 3 个以上页面，或入口还会增加 | `AppShell` + `Sidebar collapsible="icon"`，参照 `src/starter/App.tsx` | 自动变抽屉 |
-| 1–2 个页面，或单一任务 | `HeaderShell` | 顶栏只放身份、返回和当前任务的操作 |
-| 登录、阅读、全屏编辑 | `AuthLayout` / `ContentLayout` / 自定义 | 按任务 |
+先数真实入口，再分别决定宽屏和手机。侧栏要占掉一整列，入口少时不值得；手机顶栏放不下链接，所以两种情况都用抽屉。
 
-主题、语言、账号等低频偏好放 Sidebar 底部，不占顶栏。顶栏在任何宽度都保持一行。
+| 应用 | 宽屏 | 手机 | 参照 |
+| --- | --- | --- | --- |
+| 约 5 个以内的入口，不需要分组 | `HeaderShell`，链接放顶栏 | 只在手机上渲染 `Sidebar`，即抽屉 | `src/starter/App.tsx` |
+| 更多入口，或需要分组 | `AppShell` + `Sidebar collapsible="icon"` | 同一个 `Sidebar` 自动变抽屉 | `src/playground/sidebar-app/sidebar-app.tsx` |
+| 单一任务页（播放、编辑、详情） | `HeaderShell`，只放返回、标题和当前操作 | 相同 | |
+| 登录、阅读 | `AuthLayout` / `ContentLayout` | 相同 | |
+
+主题、语言等低频偏好合并成一个菜单：宽屏放顶栏末尾或 Sidebar 底部，手机放抽屉底部。顶栏在任何宽度都保持一行。
 
 ## 一排放不下时
 

@@ -220,7 +220,7 @@ Playground → Components → In context 展示真实运行信息、长结果与
 
 `src/components/patterns/layouts.tsx` 是组合层，不取代 shadcn。
 
-- **AppShell**：3 个以上页面的应用默认使用，配合可折叠 Sidebar（桌面收成图标栏，手机变抽屉）；带官方 SidebarProvider 的应用壳；接收 sidebar、header、children 和可选 aside。集成 Skip link、统一 header 和内容最大宽度。
+- **AppShell**：用于入口较多（约 5 个以上）或需要分组的应用，配合可折叠 Sidebar（桌面收成图标栏，手机变抽屉）；入口少时用 HeaderShell，手机再加抽屉，见 [页面壳与导航](docs/components.md#页面壳与导航)；带官方 SidebarProvider 的应用壳；接收 sidebar、header、children 和可选 aside。集成 Skip link、统一 header 和内容最大宽度。
 - **PageHeader**：适合常规内容页的标题、副标题和操作区。编辑器等特殊页面可采用任务适配的顶部结构，同时保持清楚的页面身份与标题语义。
 - **PageSection**：同页逻辑内容组，自动关联 section heading；不默认套 Card。
 - **SettingsLayout / SettingsGroup**：设置页侧向或窄屏顶部导航、分组表单、统一间距。
@@ -273,7 +273,7 @@ Sheet 正文优先组合 `SheetBody`，与 Header / Footer 使用同一 inset，
 
 ## 有意保留的固定细节
 
-官方图标大小、checkbox/switch 内部几何、Avatar、Badge、Tooltip 的小内边距、focus ring、popup 的定位和进退场细节目前主要沿用 shadcn Nova 自带样式。分割线的采用与否按前述信息层级原则判断。Sidebar 的子菜单和 action 附件尺寸保留官方默认；图标栏宽 3rem，内边距按 2rem 按钮居中计算。Starter 使用 icon 模式，本 Playground 使用 offcanvas 模式。这些细节当前较稳定，不是全局密度的主要调整面，因此尚未全部参数化。若它们成为反复调整的共享需求，或影响可读性和操作体验，应在对应层级补充参数；不必提前为每一个像素增加 Token。
+官方图标大小、checkbox/switch 内部几何、Avatar、Badge、Tooltip 的小内边距、focus ring、popup 的定位和进退场细节目前主要沿用 shadcn Nova 自带样式。分割线的采用与否按前述信息层级原则判断。Sidebar 的子菜单和 action 附件尺寸保留官方默认；图标栏宽 3rem，内边距按 2rem 按钮居中计算。`sidebar-example.html` 使用 icon 模式，Starter 只在手机上用作抽屉，本 Playground 使用 offcanvas 模式。这些细节当前较稳定，不是全局密度的主要调整面，因此尚未全部参数化。若它们成为反复调整的共享需求，或影响可读性和操作体验，应在对应层级补充参数；不必提前为每一个像素增加 Token。
 
 响应式断点、Skeleton 演示尺寸、开发面板宽度属于局部 composition。Table row height 是最小自然排版约束：多行内容或较大的字号会合理撑高，不强制裁切文字。当前示例在窄屏保留表格局部横向滚动。业务表格可按列数和对照任务选择局部滚动、折叠次要列或改为列表，但应保留字段关联和重要信息，并避免页面整体横向溢出。
 
