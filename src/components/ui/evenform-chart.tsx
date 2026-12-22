@@ -109,6 +109,20 @@ export type EvenformChartProps = {
 
 type TooltipSpec = { tooltip?: { lockAfterClick?: boolean } }
 
+const rootAttributes = ["class", "style", "data-density", "data-palette", "data-elevation", "data-control-size", "data-motion"]
+const ancestorAttributes = ["class", "style", "data-motion"]
+// Dialogs, drawers and menus lock page scrolling with these inline styles on <html> and <body>.
+// They cannot change a chart's theme, and the ResizeObserver covers any change of size.
+const scrollLockStyles = /^(overflow|scrollbar-gutter|scroll-behavior|position|width|height|box-sizing)/
+
+/** The observed attributes that can change how a chart looks. */
+function appearanceOf(element: HTMLElement, attributes: string[]) {
+  return attributes.map((name) => name === "style"
+    ? Array.from(element.style).filter((property) => !scrollLockStyles.test(property))
+        .map((property) => `${property}:${element.style.getPropertyValue(property)}`).join(";")
+    : element.getAttribute(name)).join("|")
+}
+
 /** VChart owns rendering and pointer interactions; React owns its lifecycle.
  * The caller owns data, legends, filters, and an accessible table alternative.
  * A spec with `tooltip.lockAfterClick` keeps its pinned step across updates. */
@@ -147,12 +161,15 @@ export function EvenformChart({ spec, label, description, className, palette = "
       restoring = true
       try { chart.setDimensionIndex(pinned, { tooltip: true, crosshair: true }) } finally { restoring = false }
     }
+    // Reading the theme resolves every color in the page, which costs more than drawing the chart.
+    // New data keeps the theme; only a change of appearance or size reads it again.
+    let theme: ITheme | undefined
     const themedSpec = () => {
-      const theme = readTheme(host, palette)
+      theme ??= readTheme(host, palette)
       const spec = specRef.current
       return { ...spec, ...(prefersReducedMotion(host) ? { animation: false } : {}), theme, ...(spec.color && !Array.isArray(spec.color) ? { color: { ...spec.color, range: theme.colorScheme!.default as string[] } } : {}) }
     }
-    const sync = () => {
+    const update = () => {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         if (!chart || disposed) return
@@ -163,15 +180,34 @@ export function EvenformChart({ spec, label, description, className, palette = "
         } catch { fail() }
       })
     }
-    syncRef.current = sync
+    const sync = () => {
+      theme = undefined
+      update()
+    }
+    syncRef.current = update
     reducedMotion.addEventListener("change", sync)
     const resize = new ResizeObserver(sync)
     resize.observe(host)
-    const preferences = new MutationObserver(sync)
-    preferences.observe(root, { attributes: true, attributeFilter: ["class", "style", "data-density", "data-palette", "data-elevation", "data-control-size", "data-motion"] })
+    // Redrawing every chart is slow enough to freeze a phone, so only a change of appearance counts.
+    const appearances = new Map<Node, string>()
+    const preferences = new MutationObserver((records) => {
+      let changed = false
+      for (const target of new Set(records.map((record) => record.target as HTMLElement))) {
+        const appearance = appearanceOf(target, target === root ? rootAttributes : ancestorAttributes)
+        if (appearance === appearances.get(target)) continue
+        appearances.set(target, appearance)
+        changed = true
+      }
+      if (changed) sync()
+    })
+    const observe = (element: HTMLElement, attributes: string[]) => {
+      appearances.set(element, appearanceOf(element, attributes))
+      preferences.observe(element, { attributes: true, attributeFilter: attributes })
+    }
+    observe(root, rootAttributes)
     // Observe ancestor attributes without watching VChart's own DOM mutations.
     for (let ancestor: HTMLElement | null = host; ancestor && ancestor !== root; ancestor = ancestor.parentElement) {
-      preferences.observe(ancestor, { attributes: true, attributeFilter: ["class", "style", "data-motion"] })
+      observe(ancestor, ancestorAttributes)
     }
     void import("./vchart-runtime").then(async ({ default: VChart }) => {
       await document.fonts.ready

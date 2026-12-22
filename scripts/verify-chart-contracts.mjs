@@ -7,7 +7,7 @@ const output = new URL('../evidence/chart-contracts/', import.meta.url)
 await mkdir(output, {recursive:true})
 await writeFile(new URL('fixture.html',output), '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="./fixture.tsx"></script></body></html>')
 await writeFile(new URL('fixture.tsx',output), `import React,{useState}from'react';import{createRoot}from'react-dom/client';import'../../src/core.css';
-import VChart from '../../src/components/ui/vchart-runtime';import{EvenformChart}from'../../src/components/ui/evenform-chart';import{createThemePalette}from'../../src/lib/theme-palette';
+import VChart from '../../src/components/ui/vchart-runtime';import{EvenformChart}from'../../src/components/ui/evenform-chart';import{createThemePalette}from'../../src/lib/theme-palette';import{Dialog,DialogContent,DialogTitle,DialogTrigger}from'../../src/components/ui/dialog';
 const state=window.chartTest={instances:[],updates:[],released:[],listeners:new Set(),createThemePalette};
 const matchMedia=window.matchMedia.bind(window);window.matchMedia=query=>{const media=matchMedia(query);if(query.includes('prefers-reduced-motion')){const add=media.addEventListener.bind(media),remove=media.removeEventListener.bind(media);media.addEventListener=(type,fn,...rest)=>{if(type==='change')state.listeners.add(fn);return add(type,fn,...rest)};media.removeEventListener=(type,fn,...rest)=>{if(type==='change')state.listeners.delete(fn);return remove(type,fn,...rest)}}return media};
 const render=VChart.prototype.renderSync,update=VChart.prototype.updateSpecSync,release=VChart.prototype.release;
@@ -16,7 +16,7 @@ VChart.prototype.updateSpecSync=function(...args){state.updates.push(this);retur
 VChart.prototype.release=function(...args){state.released.push(this);return release.apply(this,args)};
 const bar=id=>({type:'bar',direction:'horizontal',stack:true,animation:true,animationAppear:{duration:3000},padding:0,data:{id,values:[{group:'work',segment:'a',units:400},{group:'work',segment:'b',units:599.98},{group:'work',segment:'tiny',units:0.02}]},xField:'units',yField:'group',seriesField:'segment',color:['#4263eb'],bar:{style:{cornerRadius:0}},axes:[{orient:'bottom',visible:false,min:0,max:1000,nice:false},{orient:'left',visible:false}],legends:{visible:false},tooltip:{visible:false}});
 const normal=bar('normal'),local=bar('local'),auto={...bar('auto'),color:{type:'ordinal',domain:['a','b','tiny'],range:[]}};const line={type:'line',animation:false,data:{id:'line',values:[{x:'a',y:1},{x:'b',y:3}]},xField:'x',yField:'y',color:['#14758e'],axes:[{orient:'bottom'},{orient:'left'}]};
-function Fixture(){const[mounted,setMounted]=useState(true);return <><button onClick={()=>setMounted(!mounted)}>Toggle charts</button>{mounted&&<><div id="normal" style={{width:800,maxWidth:'100%'}}><EvenformChart spec={normal} label="Default bar" description="Adjacent same-color segments and one tiny segment"/></div><div id="local" style={{width:800,maxWidth:'100%','--ds-chart-bar-separator-width':'2px'}}><EvenformChart spec={local} label="Separated bar" description="Local boundaries"/></div><div id="line" style={{width:800,maxWidth:'100%'}}><EvenformChart spec={line} label="Existing line" description="Stable series color"/></div><div id="auto" style={{width:800,maxWidth:'100%'}}><EvenformChart spec={auto} label="Automatic palette" description="CSS-driven categorical colors"/></div></>}</>};createRoot(document.getElementById('root')).render(<Fixture/>);`)
+function Fixture(){const[mounted,setMounted]=useState(true),[shown,setShown]=useState(auto);return <><button onClick={()=>setShown({...auto,data:{id:'auto',values:[{group:'work',segment:'a',units:500}]}})}>New data</button><button onClick={()=>setMounted(!mounted)}>Toggle charts</button><Dialog><DialogTrigger>Open dialog</DialogTrigger><DialogContent><DialogTitle>Scroll lock</DialogTitle></DialogContent></Dialog>{mounted&&<><div id="normal" style={{width:800,maxWidth:'100%'}}><EvenformChart spec={normal} label="Default bar" description="Adjacent same-color segments and one tiny segment"/></div><div id="local" style={{width:800,maxWidth:'100%','--ds-chart-bar-separator-width':'2px'}}><EvenformChart spec={local} label="Separated bar" description="Local boundaries"/></div><div id="line" style={{width:800,maxWidth:'100%'}}><EvenformChart spec={line} label="Existing line" description="Stable series color"/></div><div id="auto" style={{width:800,maxWidth:'100%'}}><EvenformChart spec={shown} label="Automatic palette" description="CSS-driven categorical colors"/></div></>}</>};createRoot(document.getElementById('root')).render(<Fixture/>);`)
 const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_EXECUTABLE_PATH||undefined})
 const report={result:'fail',checks:[],samples:[],errors:[]}
 const check=(name,condition)=>{assert(condition,name);report.checks.push(name)}
@@ -53,6 +53,31 @@ try {
   await page.locator('#local').evaluate(e=>e.style.setProperty('--ds-chart-bar-separator-color','#c2410c'))
   await page.waitForFunction(()=>window.chartTest.instances.find(c=>c.getSpec().data.id==='local').getChart().getAllSeries()[0].getMarkInName('bar').getGraphics().every(g=>g.attribute.stroke==='rgba(194,65,12,1)'))
   check('Local separator color override affects only that chart instance',(await sample()).find(c=>c.id==='normal').graphics.every(g=>g.stroke!=='rgba(194,65,12,1)'))
+  const settle=()=>page.evaluate(()=>new Promise(resolve=>setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)),100)))
+  const inlineStyles=()=>page.evaluate(()=>document.documentElement.style.cssText+'|'+document.body.style.cssText)
+  await settle()
+  const beforeLock={styles:await inlineStyles(),updates:await page.evaluate(()=>window.chartTest.updates.length)}
+  await page.getByRole('button',{name:'Open dialog'}).click()
+  await page.waitForFunction(styles=>document.documentElement.style.cssText+'|'+document.body.style.cssText!==styles,beforeLock.styles)
+  await settle()
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(styles=>document.documentElement.style.cssText+'|'+document.body.style.cssText===styles,beforeLock.styles)
+  await settle()
+  check('Opening and closing a dialog locks page scrolling without redrawing charts',await page.evaluate(()=>window.chartTest.updates.length)===beforeLock.updates)
+  await page.evaluate(()=>document.documentElement.style.setProperty('--ds-chart-series-1','#0f766e'))
+  await page.waitForFunction(()=>window.chartTest.instances.find(c=>c.getSpec().data.id==='auto').getChart().getAllSeries()[0].getMarkInName('bar').getGraphics()[0].attribute.fill==='rgba(15,118,110,1)')
+  await page.evaluate(()=>document.documentElement.style.removeProperty('--ds-chart-series-1'))
+  check('An inline token on the root still updates charts',true)
+  await page.waitForFunction(()=>window.chartTest.instances.find(c=>c.getSpec().data.id==='auto').getChart().getAllSeries()[0].getMarkInName('bar').getGraphics()[0].attribute.fill!=='rgba(15,118,110,1)')
+  await settle()
+  await page.evaluate(()=>{const append=Element.prototype.append;window.chartTest.probes=0;Element.prototype.append=function(...nodes){if(this.classList.contains('evenform-chart-canvas'))window.chartTest.probes++;return append.apply(this,nodes)}})
+  await page.getByRole('button',{name:'New data'}).click()
+  await page.waitForFunction(()=>window.chartTest.instances.find(c=>c.getSpec().data.id==='auto').getChart().getAllSeries()[0].getMarkInName('bar').getGraphics().length===1)
+  check('New data draws with the theme already read',await page.evaluate(()=>window.chartTest.probes)===0)
+  await page.evaluate(()=>document.documentElement.classList.toggle('dark'))
+  await page.waitForFunction(()=>window.chartTest.instances.find(c=>c.getSpec().data.id==='auto').getSpec().theme.type===(document.documentElement.classList.contains('dark')?'dark':'light'))
+  check('A theme change after new data is still read',await page.evaluate(()=>window.chartTest.probes)>0)
+  await page.evaluate(()=>document.documentElement.classList.toggle('dark'))
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.waitForFunction(()=>window.chartTest.instances.filter(c=>!window.chartTest.released.includes(c)&&c.getSpec().type==='bar').every(c=>c.getSpec().animation===true))
   check('Preference change restores caller animation while explicit false remains false',(await sample()).find(c=>c.id==='line').animation===false)
